@@ -35,7 +35,21 @@ jobs:
       - name: Show the summary
         if: always()
         run: |
-          if [ -f probe_out/SUMMARY.md ]; then cat probe_out/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f probe_out/SUMMARY.md ]; then
+            cat probe_out/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+            cat probe_out/SUMMARY.md
+          fi
+      # The log is public and easy to read from a script, so the start of every saved answer is
+      # printed here too. (No secret is ever in them: request headers are never saved.)
+      - name: Show the start of every saved answer
+        if: always()
+        run: |
+          for file in probe_out/raw/[0-9]*.json; do
+            [ -f "$file" ] || continue
+            echo "=== $file"
+            head -c 1500 "$file"
+            echo
+          done
       - name: Keep the saved answers
         if: always()
         uses: actions/upload-artifact@v4
