@@ -55,7 +55,7 @@
       <dt>What is forecast</dt>
       <dd>The average PM2.5 over a calendar day in µg/m³, taken across the reference-grade monitors reported to OpenAQ within 20 to 25 km of each city centre. Bands and names follow the CPCB National Air Quality Index.</dd>
       <dt>No peeking</dt>
-      <dd>A forecast issued on the morning of day D uses readings up to the end of day D−1 and weather forecasts that existed before D. The model is trained only on days that had finished by then. The replay of the past follows the same rule.</dd>
+      <dd>A forecast issued on the morning of day D uses readings up to the end of day D−1 and the weather forecast available that morning. The model is trained only on days that had finished by then. The replay of the past follows the same rule.</dd>
       <dt>Saved before the day</dt>
       <dd>Each forecast is added to <a data-repo="/blob/main/ledger/forecasts.csv">the forecast record</a> the same morning, and the repository's commit history shows when. Two days later the measured value is added and the forecast is scored. A forecast that has been saved is never changed.</dd>
       <dt>What it is compared with</dt>
@@ -77,7 +77,7 @@
 <footer class="wrap">
 <div class="foot">
   <p>Built by Ananya Mukherjee. <a data-repo="">Source code</a>, <a href="data.json">all data on this page</a>, and the records: <a href="ledger/forecasts.csv">forecasts</a>, <a href="ledger/outcomes.csv">measured values</a>, <a href="ledger/advisories.csv">advice texts</a>.</p>
-  <p>Readings: <a href="https://openaq.org">OpenAQ</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Atmosphere model: contains modified Copernicus Atmosphere Monitoring Service information, via Open-Meteo.</p>
+  <p>Readings: <a href="https://openaq.org">OpenAQ</a>, from the monitoring networks that publish through it. Weather data by <a href="https://open-meteo.com">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Atmosphere model: contains modified Copernicus Atmosphere Monitoring Service information, via Open-Meteo.</p>
   <p>The advice in Bengali and Hindi is written from templates or by an AI model, and it can contain mistakes. The English text is the reference.</p>
 </div>
 </footer>
