@@ -33,4 +33,7 @@ airwatch = ["assets/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q -p no:cacheprovider"
+markers = [
+    "leakage: proves that nothing from the future reaches a forecast (run: pytest -m leakage)",
+]
 filterwarnings = ["error::FutureWarning", "error::DeprecationWarning:airwatch.*"]

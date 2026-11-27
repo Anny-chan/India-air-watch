@@ -81,6 +81,7 @@ def test_the_inputs_of_each_forecast_are_stored_for_audit(base, world):
 # -- no peeking ------------------------------------------------------------------------------------
 
 
+@pytest.mark.leakage
 def test_nothing_from_the_issue_day_onward_can_change_a_forecast(world, weather, live, base):
     wrecked = world.hourly_pm.copy()
     wrecked.loc[wrecked.index >= ISSUE, "pm25"] *= 50.0
@@ -93,6 +94,7 @@ def test_nothing_from_the_issue_day_onward_can_change_a_forecast(world, weather,
     pd.testing.assert_frame_equal(base.rows, again.rows)
 
 
+@pytest.mark.leakage
 def test_every_model_is_trained_only_on_outcomes_known_that_morning(
     world, weather, live, monkeypatch
 ):
@@ -221,6 +223,7 @@ def test_misses_in_the_past_widen_todays_range(world, weather, live, base):
     assert ((rows["p10"] <= rows["p50"]) & (rows["p50"] <= rows["p90"])).all()
 
 
+@pytest.mark.leakage
 def test_outcomes_not_yet_known_cannot_calibrate_a_forecast(world, weather, live):
     cfg = CFG
     known = backtest_like(n=60, lead=0)
@@ -284,6 +287,7 @@ def test_cams_is_corrected_by_how_far_off_it_has_recently_been():
     assert fc.cams_bias_ratio(CFG, observed, cams * 1000, ISSUE) == CFG.cams.bias_ratio_bounds[0]
 
 
+@pytest.mark.leakage
 def test_cams_needs_enough_overlap_and_ignores_the_issue_day_and_later():
     observed = pd.Series(50.0, index=days_before(40))
     assert fc.cams_bias_ratio(CFG, observed, None, ISSUE) is None

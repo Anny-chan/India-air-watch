@@ -30,6 +30,7 @@ def run():
     return cfg, table, bt.run_backtest(table, cfg)
 
 
+@pytest.mark.leakage
 def test_training_rows_are_only_those_whose_outcome_was_known_on_the_first_morning():
     world = generate(seed=2)
     table = table_for(world, lead=2)
@@ -40,6 +41,7 @@ def test_training_rows_are_only_those_whose_outcome_was_known_on_the_first_morni
     assert rows.index.max() == first_issue - pd.Timedelta(days=3)  # lead 2: issued two days earlier
 
 
+@pytest.mark.leakage
 def test_no_model_is_ever_trained_on_an_outcome_it_is_asked_to_predict(monkeypatch):
     cfg = make_config(**FAST)
     seen = []

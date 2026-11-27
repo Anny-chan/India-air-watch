@@ -40,7 +40,8 @@ inputs. Either makes a model look better than it will be.
 3. In production the data from the issue day onward is hidden before features are built.
 
 `tests/test_features.py` and `tests/test_forecast.py` destroy everything from D onwards and check
-that the forecast for D does not change. Removing the embargo or the production masking alone
+that the forecast for D does not change. All the tests that guard this are marked, so
+`pytest -m leakage -vv` runs just them and lists them by name. Removing the embargo or the production masking alone
 leaves the tests green (the other still holds); removing both fails the two leak tests. That is
 deliberate defence in depth, and the check was done by deliberately breaking the code.
 

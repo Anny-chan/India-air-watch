@@ -71,6 +71,7 @@ def test_the_early_days_without_history_keep_the_raw_range():
     assert (low[:20] == frame["low"].to_numpy()[:20]).all()
 
 
+@pytest.mark.leakage
 def test_the_calibration_never_peeks_at_outcomes_that_were_not_known_yet():
     frame = make_frame(n=200)
     low, high = c.online_calibrated_range(frame, alpha=0.2, window=180)

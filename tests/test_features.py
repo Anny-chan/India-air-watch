@@ -26,6 +26,7 @@ def table_of(world, lead=0, **kwargs):
     )
 
 
+@pytest.mark.leakage
 def test_a_lead_uses_the_forecast_made_one_day_further_ahead_than_the_lead():
     assert [f.vintage_for_lead(k) for k in (0, 1, 2)] == [1, 2, 3]
 
@@ -38,6 +39,7 @@ def test_the_target_is_the_day_that_many_days_after_the_issue_day(world):
         assert table.loc[day, "y"] == world.daily[day + pd.Timedelta(days=lead)]
 
 
+@pytest.mark.leakage
 @pytest.mark.parametrize("lead", [0, 1, 2])
 def test_nothing_that_happens_on_or_after_the_issue_day_changes_the_features(world, lead):
     """The leakage test: wreck every observation from day D onwards; the row for D must not move."""
@@ -58,6 +60,7 @@ def test_nothing_that_happens_on_or_after_the_issue_day_changes_the_features(wor
     assert (wrecked.loc[issue + pd.Timedelta(days=1), "pm_lag1"]) == 9999.0
 
 
+@pytest.mark.leakage
 def test_cutting_the_data_off_at_the_issue_day_gives_the_same_features(world):
     issue = pd.Timestamp("2025-06-15")
     full = table_of(world)
@@ -95,6 +98,7 @@ def test_a_missing_day_leaves_gaps_not_wrong_numbers(world):
     assert not np.isnan(row["pm_mean7"])  # the rolling mean skips the gap
 
 
+@pytest.mark.leakage
 def test_weather_of_the_target_day_comes_from_the_matching_forecast_age(world):
     issue = pd.Timestamp("2025-06-15")
     for lead in (0, 1, 2):

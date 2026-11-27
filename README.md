@@ -101,6 +101,7 @@ python -m airwatch daily         # download, score, forecast, advice, health che
 python -m airwatch site          # build the dashboard into site/ and open site/index.html
 
 pytest                           # the tests need no network and no keys
+pytest -m leakage -vv            # only the "no peeking" tests, listed by name (about 15 seconds)
 python scripts/make_demo.py      # no keys either: a made-up city, a labelled demo dashboard
                                  # in scratch/site_demo/index.html (about a minute)
 ```
