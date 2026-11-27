@@ -16,7 +16,7 @@ import requests
 
 log = logging.getLogger(__name__)
 
-USER_AGENT = "india-air-watch/0.1 (research project; github.com/Anny-chan/india-air-watch)"
+USER_AGENT = "india-air-watch/0.1 (research project; github.com/Anny-chan/India-air-watch)"
 
 
 class ApiError(RuntimeError):

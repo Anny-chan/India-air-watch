@@ -1,11 +1,11 @@
 # India Air Watch
 
-[![CI](https://github.com/Anny-chan/india-air-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/Anny-chan/india-air-watch/actions/workflows/ci.yml)
+[![CI](https://github.com/Anny-chan/India-air-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/Anny-chan/India-air-watch/actions/workflows/ci.yml)
 
 Daily PM2.5 forecasts for **Kolkata, Delhi and Bengaluru**, saved in a public record *before* the
 day happens and then scored against what the monitors measured.
 
-**Dashboard:** <https://anny-chan.github.io/india-air-watch/> ·
+**Dashboard:** <https://anny-chan.github.io/India-air-watch/> ·
 [forecast record](ledger/forecasts.csv) · [design decisions](docs/DECISIONS.md)
 
 ## What it does

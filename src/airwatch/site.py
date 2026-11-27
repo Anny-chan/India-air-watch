@@ -36,7 +36,7 @@ from .reports import (
 from .store import Store, atomic_write_text
 from .timeutil import HOUR_FORMAT, as_ns
 
-DEFAULT_REPO = "Anny-chan/india-air-watch"
+DEFAULT_REPO = "Anny-chan/India-air-watch"
 SERIES_DAYS = 90
 LEDGER_FILES = ("forecasts.csv", "outcomes.csv", "advisories.csv")
 MARKER = re.compile(r"/\*(STYLE|SCRIPT|DATA)\*/")  # where page.html takes its parts

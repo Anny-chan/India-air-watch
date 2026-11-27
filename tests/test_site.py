@@ -103,7 +103,7 @@ def test_an_empty_project_still_gives_a_complete_set_of_files(tmp_path):
 
 def test_the_repository_link_comes_from_the_environment():
     assert repo_url({"GITHUB_REPOSITORY": "someone/else"}) == "https://github.com/someone/else"
-    assert repo_url({}) == "https://github.com/Anny-chan/india-air-watch"
+    assert repo_url({}) == "https://github.com/Anny-chan/India-air-watch"
 
 
 # -- the page ----------------------------------------------------------------------------------
