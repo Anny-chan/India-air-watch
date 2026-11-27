@@ -287,10 +287,11 @@ def test_weather_is_downloaded_once_and_then_only_the_recent_days(tmp_path):
     assert len(store.load_weather("kolkata")[1]) == 9
 
 
-def test_cams_history_keeps_only_complete_past_days(tmp_path, monkeypatch):
+def test_cams_history_keeps_only_complete_past_days(tmp_path):
     store = Store(tmp_path)
-    monkeypatch.setattr(ingest, "today_ist", lambda: pd.Timestamp("2026-11-27"))
-    stored = ingest.sync_cams(StubMeteo(), store, make_config().city("delhi"))
+    stored = ingest.sync_cams(
+        StubMeteo(), store, make_config().city("delhi"), pd.Timestamp("2026-11-27 10:00")
+    )
     cams = store.load_cams("delhi")
     assert stored == len(cams) == 7 and cams.index.max() == pd.Timestamp("2026-11-26")
     assert (cams == 40.0).all()

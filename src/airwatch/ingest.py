@@ -21,7 +21,7 @@ from .openaq import OpenAQ, Station, stations_to_frame
 from .openmeteo import OpenMeteo
 from .qc import daily_mean_of
 from .store import Store
-from .timeutil import HOUR_FORMAT, as_ns, day, today_ist
+from .timeutil import HOUR_FORMAT, as_ns, day
 from .weather import daily_weather_features, split_vintages
 
 log = logging.getLogger(__name__)
@@ -185,10 +185,15 @@ def sync_weather(cfg: Config, meteo: OpenMeteo, store: Store, city: City, now: p
     return int(len(next(iter(daily.values()), [])))
 
 
-def sync_cams(meteo: OpenMeteo, store: Store, city: City, past_days: int = 92) -> int:
-    """Keep a daily history of the CAMS model's PM2.5 at the city's location."""
-    hourly = meteo.cams(city.lat, city.lon, past_days=past_days, forecast_days=0)
+def sync_cams(
+    meteo: OpenMeteo, store: Store, city: City, now: pd.Timestamp, past_days: int = 92
+) -> int:
+    """Keep a daily history of the CAMS model's PM2.5 at the city's location.
+
+    Only complete days before today are stored; the day in progress is left out.
+    """
+    hourly = meteo.cams(city.lat, city.lon, past_days=past_days, forecast_days=1)
     daily = daily_mean_of(hourly, min_hours=6)
-    daily = daily[daily.index < today_ist()]
+    daily = daily[daily.index < day(now)]
     store.save_cams(city.id, daily)
     return int(daily.notna().sum())

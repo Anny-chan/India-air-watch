@@ -57,6 +57,21 @@ class FakeSession:
             raise reply
         return reply
 
+    def post(
+        self,
+        url: str,
+        json: dict | None = None,
+        headers: dict | None = None,
+        timeout: float | None = None,
+    ):
+        self.calls.append(
+            {"url": url, "json": json, "headers": dict(headers or {}), "method": "post"}
+        )
+        reply = self.replies.pop(0) if isinstance(self.replies, list) else self.replies(url, json)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
 
 class FakeClock:
     """A clock that only moves when something sleeps."""

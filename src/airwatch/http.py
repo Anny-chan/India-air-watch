@@ -123,6 +123,18 @@ class HttpClient:
         self.requests_made = 0
 
     def get_json(self, url: str, params: Mapping[str, Any] | None = None) -> Any:
+        return self._request("get", url, params, None)
+
+    def post_json(self, url: str, body: Mapping[str, Any]) -> Any:
+        return self._request("post", url, None, body)
+
+    def _request(
+        self,
+        method: str,
+        url: str,
+        params: Mapping[str, Any] | None,
+        body: Mapping[str, Any] | None,
+    ) -> Any:
         failures = 0
         rate_limit_waits = 0
         while True:
@@ -132,9 +144,14 @@ class HttpClient:
                 self.limiter.wait_turn()
             self.requests_made += 1
             try:
-                response = self.session.get(
-                    url, params=params, headers=self.headers, timeout=self.timeout
-                )
+                if method == "get":
+                    response = self.session.get(
+                        url, params=params, headers=self.headers, timeout=self.timeout
+                    )
+                else:
+                    response = self.session.post(
+                        url, json=body, headers=self.headers, timeout=self.timeout
+                    )
             except (requests.ConnectionError, requests.Timeout) as error:
                 failures += 1
                 if failures > self.retries:
