@@ -101,6 +101,8 @@ python -m airwatch daily         # download, score, forecast, advice, health che
 python -m airwatch site          # build the dashboard into site/ and open site/index.html
 
 pytest                           # the tests need no network and no keys
+python scripts/make_demo.py      # no keys either: a made-up city, a labelled demo dashboard
+                                 # in scratch/site_demo/index.html (about a minute)
 ```
 
 Other commands: `backtest`, `forecast`, `status`, `check-status`, `probe` (call every real endpoint
@@ -138,6 +140,7 @@ src/airwatch/
   pipeline.py, monitor.py, cli.py      the daily run, health checks, command line
   site.py, assets/                     the dashboard (one self-contained page)
 data/  ledger/  reports/               everything the pipeline stores, as plain CSV and JSON
+scripts/                               make_demo.py (offline demo), commit_data.sh (used by workflows)
 tests/                                 offline tests with fake providers and a synthetic city
 .github/workflows/                     CI, daily run, history download, probe
 ```
