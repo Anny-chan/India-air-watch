@@ -228,7 +228,7 @@ def summary_text(report: dict[str, Any]) -> str:
             ensure_ascii=False,
             default=str,
         )
-        lines.append(f"- {mark} {name}: {detail[:600]}")
+        lines.append(f"- {mark} {name}: {detail[:2500]}")
     lines += ["", "## Requests", ""]
     for record in report["requests"]:
         shown = {k: v for k, v in record["params"].items() if k != "hourly"}
