@@ -1,0 +1,80 @@
+name: Download the history
+
+# The first download of the history takes more requests than OpenAQ allows in one hour, so this
+# workflow takes it in steps: each run downloads what the hourly allowance lets it, saves it, and
+# starts the next run, until everything is there. Run it once by hand after adding the OpenAQ key.
+# Re-running later is harmless: it only fills gaps.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs_left:
+        description: "How many more runs may follow this one"
+        default: "8"
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    # The daily run and this one both save data to the repository, so they never run at the same
+    # time. Only this job holds the lock: the waiting for the next allowance happens in the job
+    # below, so a morning forecast is never held up (or dropped) by it.
+    concurrency:
+      group: data
+      cancel-in-progress: false
+    outputs:
+      code: ${{ steps.ingest.outputs.code }}
+      started: ${{ steps.start.outputs.at }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: python -m pip install -e .
+      - name: Note the start time
+        id: start
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - name: Download
+        id: ingest
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+        run: |
+          set +e
+          python -m airwatch ingest
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Save what was downloaded
+        run: bash scripts/commit_data.sh "Download history ($(date -u +%F\ %H:%M) UTC)"
+      - name: Report
+        env:
+          CODE: ${{ steps.ingest.outputs.code }}
+        run: |
+          case "$CODE" in
+            0)  echo "The history is complete." ;;
+            10) echo "More to download. A follow-up run is started if any runs are left." ;;
+            *)  echo "::error title=Download failed::See the log above (exit code ${CODE})."; exit 1 ;;
+          esac
+
+  next:
+    needs: backfill
+    if: needs.backfill.outputs.code == '10' && inputs.runs_left > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Wait for the next hourly allowance, then start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STARTED: ${{ needs.backfill.outputs.started }}
+          RUNS_LEFT: ${{ inputs.runs_left }}
+        run: |
+          elapsed=$(( $(date +%s) - STARTED ))
+          if [ "$elapsed" -lt 3600 ]; then sleep $(( 3600 - elapsed + 30 )); fi
+          gh workflow run backfill.yml --ref "$GITHUB_REF_NAME" -f runs_left=$(( RUNS_LEFT - 1 ))
