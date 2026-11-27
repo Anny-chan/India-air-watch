@@ -1,6 +1,4 @@
 import json
-import shutil
-from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -14,56 +12,8 @@ from airwatch.reports import (
     load_status,
 )
 from airwatch.store import Store
-from tests.fakes import FakeMeteo, FakeOpenAQ, StubLLM
-from tests.helpers import make_config
-from tests.synthetic import generate
-
-CFG = make_config(
-    history_start="2024-10-01",
-    model={"max_iter": 30, "min_train_rows": 150},
-    backtest={"min_train_days": 200, "refit_every_days": 60, "bootstrap_samples": 100},
-)
-DAY1 = pd.Timestamp("2026-03-10 09:15")
-HOUR = pd.Timedelta(hours=1)
-DAY = pd.Timedelta(days=1)
-
-
-@pytest.fixture(scope="module")
-def worlds():
-    return {
-        city.id: generate("2024-10-01", "2026-05-31", seed=i, diwali=("2024-10-31", "2025-10-20"))
-        for i, city in enumerate(CFG.cities)
-    }
-
-
-def clients(worlds, now):
-    return FakeOpenAQ(worlds, now), FakeMeteo(worlds, CFG.cities, now)
-
-
-def advance(openaq, meteo, now):
-    openaq.until = now.floor("h")
-    meteo.now = now
-
-
-@pytest.fixture(scope="module")
-def first_day(worlds, tmp_path_factory):
-    root = tmp_path_factory.mktemp("project")
-    store = Store(root)
-    openaq, meteo = clients(worlds, DAY1)
-    llm = StubLLM()
-    result = run_daily(CFG, store, openaq, meteo, llm, DAY1)
-    return SimpleNamespace(
-        root=root, store=store, openaq=openaq, meteo=meteo, llm=llm, result=result
-    )
-
-
-@pytest.fixture
-def project(first_day, worlds, tmp_path):
-    """A private copy of the project after its first day, with fresh data providers."""
-    shutil.copytree(first_day.root, tmp_path / "p")
-    store = Store(tmp_path / "p")
-    openaq, meteo = clients(worlds, DAY1 + DAY)
-    return store, openaq, meteo
+from tests.fakes import StubLLM
+from tests.pipeline_world import CFG, DAY, DAY1, HOUR, advance
 
 
 def test_the_first_day_downloads_forecasts_scores_and_reports(first_day):
