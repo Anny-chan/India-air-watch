@@ -40,9 +40,13 @@ def serve(url: str, params: dict) -> FakeResponse:
         start = NOW.normalize() - pd.Timedelta(days=past)
         return FakeResponse(200, hourly_payload(str(start), (past + ahead) * 24, {"pm2_5": 30.0}))
     if "previous-runs" in url:
+        columns = {name: 20.0 for name in params["hourly"].split(",")}
+        if "past_days" in params:  # the form in Open-Meteo's own example
+            first = NOW.normalize() - pd.Timedelta(days=params["past_days"])
+            hours = (params["past_days"] + params["forecast_days"]) * 24
+            return FakeResponse(200, hourly_payload(str(first), hours, columns))
         first, last = pd.Timestamp(params["start_date"]), pd.Timestamp(params["end_date"])
         hours = int((last - first).days + 1) * 24
-        columns = {name: 20.0 for name in params["hourly"].split(",")}
         return FakeResponse(200, hourly_payload(str(first), hours, columns))
     columns = {name: 20.0 for name in params["hourly"].split(",")}
     return FakeResponse(
@@ -55,11 +59,14 @@ def test_every_step_runs_through_the_projects_own_clients_and_is_recorded(tmp_pa
     assert report["all_ok"], {k: v.get("error") for k, v in report["steps"].items() if not v["ok"]}
     assert list(report["steps"]) == [
         "openaq_stations", "openaq_recent_hours", "openaq_long_window", "meteo_previous_runs",
-        "meteo_archive_depth", "meteo_forecast", "cams_history", "cams_forecast",
+        "meteo_previous_runs_past_days", "meteo_archive_depth", "meteo_forecast", "cams_history",
+        "cams_forecast",
     ]  # fmt: skip
     assert report["steps"]["openaq_stations"]["stations"] == 2
     assert report["steps"]["openaq_recent_hours"]["sensors"]["11"]["rows"] == 4 * 24 + 9
     assert report["steps"]["meteo_previous_runs"]["rows"] == 11 * 24
+    past_days = report["steps"]["meteo_previous_runs_past_days"]
+    assert past_days["rows"] == 8 * 24 and "temperature_2m_previous_day1" in past_days["columns"]
     assert report["steps"]["cams_history"]["rows"] == 93 * 24
     first = tmp_path / "raw" / report["requests"][0]["file"].split("/")[-1]
     assert json.loads(first.read_text())["results"][0]["name"] == "Alipore"

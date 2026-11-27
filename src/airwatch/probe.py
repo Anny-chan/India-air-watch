@@ -161,6 +161,24 @@ def run_probe(
         frame = meteo.previous_runs(city.lat, city.lon, today - pd.Timedelta(days=10), today)
         return _describe_frame(frame)
 
+    def previous_runs_past_days() -> dict[str, Any]:
+        """The request form in Open-Meteo's own example (``past_days``). The project asks by
+        dates instead; if that is refused, this step shows whether this form is accepted."""
+        hourly_names = ["temperature_2m", "temperature_2m_previous_day1"]
+        payload = meteo.http.get_json(
+            cfg.weather.previous_runs_url,
+            {
+                "latitude": f"{city.lat:.4f}",
+                "longitude": f"{city.lon:.4f}",
+                "hourly": ",".join(hourly_names),
+                "past_days": 7,
+                "forecast_days": 1,
+                "timezone": "Asia/Kolkata",
+            },
+        )
+        hourly = payload.get("hourly", {}) if isinstance(payload, dict) else {}
+        return {"columns": sorted(hourly), "rows": len(hourly.get("time", []))}
+
     def archive_depth() -> dict[str, Any]:
         frame = meteo.previous_runs(city.lat, city.lon, cfg.start, cfg.start + pd.Timedelta(days=6))
         return {"asked_from": str(cfg.start.date()), **_describe_frame(frame)}
@@ -178,6 +196,7 @@ def run_probe(
     step("openaq_recent_hours", recent_hours)
     step("openaq_long_window", long_window)
     step("meteo_previous_runs", previous_runs)
+    step("meteo_previous_runs_past_days", previous_runs_past_days)
     step("meteo_archive_depth", archive_depth)
     step("meteo_forecast", forecast)
     step("cams_history", cams_history)
