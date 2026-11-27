@@ -1,0 +1,101 @@
+# India Air Watch configuration.
+#
+# All times are Indian Standard Time (IST, UTC+05:30). Every value below has a reason; the
+# reasoning is written down in docs/DECISIONS.md.
+
+# First day of history to download. Open-Meteo's archive of past weather forecasts (the data that
+# makes the training set honest) starts around January 2024, so there is no point going earlier.
+history_start: "2024-01-01"
+
+# Diwali (main day). Fireworks spike PM2.5 for a day or two, so the model is told when it is
+# near one. Add future dates here; the monitor warns when none is left within the next year.
+diwali_dates: ["2024-10-31", "2025-10-20", "2026-11-08", "2027-10-29"]
+
+cities:
+  - id: kolkata
+    name: Kolkata
+    name_bn: কলকাতা
+    name_hi: कोलकाता
+    lat: 22.5726
+    lon: 88.3639
+    radius_m: 20000      # stations within this distance of the point (OpenAQ allows at most 25000)
+    min_stations: 2      # an hour needs at least this many stations to count as a city value
+  - id: delhi
+    name: Delhi
+    name_bn: দিল্লি
+    name_hi: दिल्ली
+    lat: 28.6139
+    lon: 77.2090
+    radius_m: 25000
+    min_stations: 5
+  - id: bengaluru
+    name: Bengaluru
+    name_bn: বেঙ্গালুরু
+    name_hi: बेंगलुरु
+    lat: 12.9716
+    lon: 77.5946
+    radius_m: 20000
+    min_stations: 2
+
+openaq:
+  base_url: https://api.openaq.org/v3
+  monitor_only: true           # reference-grade (government) monitors, not low-cost sensors
+  requests_per_minute: 50      # OpenAQ's free limit is 60 per minute ...
+  requests_per_hour: 1800      # ... and 2,000 per hour; stay below both
+  chunk_days: 40               # one request covers up to 1,000 hourly values (about 41 days)
+  overlap_hours: 168           # every run re-reads the last 7 days: providers fix and add values late
+  stations_refresh_days: 7
+
+qc:
+  max_pm25: 1000               # above this a reading is an instrument fault, not air
+  flatline_hours: 12           # the same value this many hours in a row means a stuck instrument
+  min_hours_per_day: 18        # a day's mean needs at least 18 of 24 hours (75 %)
+
+weather:
+  base_url: https://api.open-meteo.com/v1/forecast
+  previous_runs_url: https://previous-runs-api.open-meteo.com/v1/forecast
+  air_quality_url: https://air-quality-api.open-meteo.com/v1/air-quality
+  variables:
+    - temperature_2m
+    - relative_humidity_2m
+    - precipitation
+    - surface_pressure
+    - wind_speed_10m
+    - wind_direction_10m
+    - cloud_cover
+  previous_days: [1, 2, 3]     # forecast made 24, 48 and 72 hours before the day it describes
+  chunk_days: 120
+
+cams:
+  bias_window_days: 28         # CAMS is rescaled by observed/CAMS over this many recent days
+  bias_ratio_bounds: [0.5, 8.0]
+
+model:
+  leads: [0, 1, 2]             # forecast for the issue day itself, the next day, the day after
+  quantiles: [0.1, 0.5, 0.9]
+  max_iter: 200
+  learning_rate: 0.05
+  max_leaf_nodes: 15
+  min_samples_leaf: 20
+  l2_regularization: 1.0
+  min_train_rows: 250
+  issue_after_hour: 6          # forecasts are not issued before 06:00 IST: yesterday's data is not in yet
+
+backtest:
+  min_train_days: 365
+  refit_every_days: 30
+  bootstrap_block_days: 7
+  bootstrap_samples: 2000
+  calibration_window: 180
+  interval_alpha: 0.2          # 80 % prediction intervals
+
+alerts:
+  # 24-hour mean PM2.5 in µg/m³. 60 is India's 24-hour national standard (NAAQS); a mean above
+  # 90 is the lower edge of the CPCB "Poor" band.
+  thresholds: [60, 90]
+
+outcomes:
+  finalize_after_days: 2       # a day is scored two days later, once late readings have arrived
+
+advisory:
+  languages: [en, bn, hi]

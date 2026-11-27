@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+
+# Built by the daily workflow and deployed to GitHub Pages; not committed.
+site/
+# Raw API captures from the "probe" workflow.
+probe_out/
+# Scratch space for local experiments.
+scratch/
