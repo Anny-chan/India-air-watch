@@ -3,6 +3,10 @@
 Commands, in the order a day uses them: ``discover``, ``ingest``, ``backtest``, ``forecast``,
 ``status``, ``site``; ``daily`` runs the whole sequence. ``probe`` is a one-off check of the real
 services and ``check-status`` turns the health report into an exit code for the workflow.
+
+Exit codes: 0 all went well, 1 something failed, 2 the command could not start (a configuration
+problem, or ``daily`` before the hour at which forecasts are issued), 10 (``ingest`` only) the
+request budget ran out before everything was downloaded: run it again to continue.
 """
 
 from __future__ import annotations
@@ -32,6 +36,8 @@ from .store import Store
 from .timeutil import now_ist
 
 log = logging.getLogger("airwatch")
+
+EXIT_MORE_TO_DOWNLOAD = 10
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -158,7 +164,9 @@ def cmd_ingest(args, cfg, store) -> int:
         )
     for error in errors:
         print(f"error: {error}")
-    return 1 if errors or any(r.ingest_error for r in runs.values()) else 0
+    if errors or any(r.ingest_error for r in runs.values()):
+        return 1
+    return EXIT_MORE_TO_DOWNLOAD if any(r.stopped_early for r in runs.values()) else 0
 
 
 def cmd_backtest(args, cfg, store) -> int:
