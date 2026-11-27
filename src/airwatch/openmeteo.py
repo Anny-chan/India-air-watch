@@ -13,6 +13,7 @@ Open-Meteo needs no key and is free for non-commercial use with attribution
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -26,6 +27,9 @@ log = logging.getLogger(__name__)
 
 TIMEZONE = "Asia/Kolkata"
 TIME_FORMAT = "%Y-%m-%dT%H:%M"
+# How Open-Meteo words a refused date: "Parameter 'start_date' is out of allowed range from
+# 2024-01-01 to 2026-12-04".
+ALLOWED_RANGE = re.compile(r"allowed range from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})")
 
 
 class OpenMeteo:
@@ -48,16 +52,39 @@ class OpenMeteo:
         }
         frames = []
         for chunk_start, chunk_end in _chunks(day(start), day(end), self.config.chunk_days):
+            payload = self._previous_runs_chunk(lat, lon, names, chunk_start, chunk_end)
+            if payload is not None:
+                frames.append(_hourly_frame(payload, names, "previous runs"))
+        return _join(frames)
+
+    def _previous_runs_chunk(
+        self, lat: float, lon: float, names: dict[str, str], start: pd.Timestamp, end: pd.Timestamp
+    ) -> Any:
+        """One request. If the archive does not reach back as far as ``start`` (it says so in its
+        error), ask again for the part it does hold; None when it holds none of it."""
+        for attempt in (1, 2):
             params = {
                 **_place(lat, lon),
                 "hourly": ",".join(names),
-                "start_date": chunk_start.strftime("%Y-%m-%d"),
-                "end_date": chunk_end.strftime("%Y-%m-%d"),
+                "start_date": start.strftime("%Y-%m-%d"),
+                "end_date": end.strftime("%Y-%m-%d"),
                 "timezone": TIMEZONE,
             }
-            payload = self.http.get_json(self.config.previous_runs_url, params)
-            frames.append(_hourly_frame(payload, names, "previous runs"))
-        return _join(frames)
+            try:
+                return self.http.get_json(self.config.previous_runs_url, params)
+            except ApiError as error:
+                allowed = ALLOWED_RANGE.search(str(error))
+                if attempt == 2 or allowed is None:
+                    raise
+                first, last = (pd.Timestamp(text) for text in allowed.groups())
+                log.warning(
+                    "open-meteo previous runs: the archive covers %s to %s, not %s to %s",
+                    first.date(), last.date(), start.date(), end.date(),
+                )  # fmt: skip
+                start, end = max(start, first), min(end, last)
+                if start > end:
+                    return None
+        return None
 
     def forecast(self, lat: float, lon: float, days: int = 3) -> pd.DataFrame:
         """The latest forecast for today and the following days; columns are the variable names."""
