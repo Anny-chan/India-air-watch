@@ -180,8 +180,18 @@ def run_probe(
         return {"columns": sorted(hourly), "rows": len(hourly.get("time", []))}
 
     def archive_depth() -> dict[str, Any]:
-        frame = meteo.previous_runs(city.lat, city.lon, cfg.start, cfg.start + pd.Timedelta(days=6))
-        return {"asked_from": str(cfg.start.date()), **_describe_frame(frame)}
+        """How far back is the weather archive really filled? Ask for three days at the start of
+        every month and report, for forecasts made 1, 2 and 3 days ahead, the share missing."""
+        by_month = {}
+        for first in pd.date_range(cfg.start, today, freq="MS"):
+            frame = meteo.previous_runs(city.lat, city.lon, first, first + pd.Timedelta(days=2))
+            by_month[first.strftime("%Y-%m")] = [
+                round(float(frame.filter(like=f"__d{age}").isna().to_numpy().mean()), 2)
+                if len(frame)
+                else None
+                for age in (1, 2, 3)
+            ]
+        return {"asked_from": str(cfg.start.date()), "missing_share_by_month": by_month}
 
     def forecast() -> dict[str, Any]:
         return _describe_frame(meteo.forecast(city.lat, city.lon, days=3))
