@@ -8,13 +8,13 @@ Reference: https://docs.openaq.org
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import pandas as pd
 
 from .config import City
-from .http import ApiError, HttpClient
+from .http import ApiError, AuthError, BudgetExhausted, HttpClient, NotFoundError
 from .timeutil import as_ns, ist_to_utc_text, utc_text_to_ist_hour
 
 log = logging.getLogger(__name__)
@@ -60,8 +60,15 @@ class OpenAQ:
 
     # -- which stations are there ------------------------------------------------------------
 
-    def discover(self, city: City) -> list[Station]:
-        """The fixed (not mobile) stations with a PM2.5 sensor within the city's radius."""
+    def discover(self, city: City, *, active_since: pd.Timestamp | None = None) -> list[Station]:
+        """The fixed (not mobile) stations with a PM2.5 sensor within the city's radius.
+
+        A location lists its sensors but dates only the location as a whole, and one reporting
+        sensor makes the whole location look alive. OpenAQ also keeps a station's old and new
+        sensors side by side (Kolkata's CPCB stations have one sensor that ends in 2022 and a
+        newer one from 2025). With ``active_since`` each remaining PM2.5 sensor is therefore asked
+        for its own first and last reading, and sensors that stopped before that time are dropped.
+        """
         params: dict[str, Any] = {
             "coordinates": f"{city.lat:.4f},{city.lon:.4f}",
             "radius": city.radius_m,
@@ -79,7 +86,39 @@ class OpenAQ:
             if len(results) < PAGE_SIZE:
                 break
         unique = {s.sensor_id: s for s in stations}
-        return sorted(unique.values(), key=lambda s: s.sensor_id)
+        found = sorted(unique.values(), key=lambda s: s.sensor_id)
+        if active_since is None:
+            return found
+        return self._reporting_since(found, active_since)
+
+    def _reporting_since(self, stations: list[Station], since: pd.Timestamp) -> list[Station]:
+        """Give each sensor its own first and last hour; keep those that reported since then."""
+        kept: list[Station] = []
+        for station in stations:
+            # A sensor cannot have reported later than its location did: no need to ask.
+            if station.last_hour is not None and station.last_hour < since:
+                continue
+            try:
+                payload = self._get(f"sensors/{station.sensor_id}", {})
+            except NotFoundError:
+                continue
+            except AuthError:
+                raise
+            except BudgetExhausted:
+                raise
+            except ApiError as error:
+                # Keep the station with its location's dates rather than lose it to a hiccup.
+                log.warning("sensor %s: could not read its dates (%s)", station.sensor_id, error)
+                kept.append(station)
+                continue
+            found = payload.get("results") or []
+            item = found[0] if found and isinstance(found[0], dict) else {}
+            last = _hour_or_none(item.get("datetimeLast"))
+            if last is None or last < since:
+                continue
+            first = _hour_or_none(item.get("datetimeFirst")) or station.first_hour
+            kept.append(replace(station, first_hour=first, last_hour=last))
+        return kept
 
     # -- hourly values -----------------------------------------------------------------------
 

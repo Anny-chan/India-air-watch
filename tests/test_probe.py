@@ -87,10 +87,19 @@ def test_every_step_runs_through_the_projects_own_clients_and_is_recorded(tmp_pa
     report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
     assert report["all_ok"], {k: v.get("error") for k, v in report["steps"].items() if not v["ok"]}
     assert list(report["steps"]) == [
-        "openaq_stations", "openaq_sensor_census", "openaq_hours_variants", "openaq_recent_hours",
-        "openaq_long_window", "meteo_previous_runs", "meteo_previous_runs_past_days",
-        "meteo_archive_depth", "meteo_forecast", "cams_history", "cams_forecast",
-    ]  # fmt: skip
+        "openaq_stations",
+        "openaq_sensor_census",
+        "openaq_active_stations",
+        "openaq_hours_variants",
+        "openaq_recent_hours",
+        "openaq_long_window",
+        "meteo_previous_runs",
+        "meteo_previous_runs_past_days",
+        "meteo_archive_depth",
+        "meteo_forecast",
+        "cams_history",
+        "cams_forecast",
+    ]
     assert report["steps"]["openaq_stations"]["stations"] == 2
     assert report["steps"]["openaq_recent_hours"]["sensors"]["11"]["rows"] == 4 * 24 + 9
     assert report["steps"]["meteo_previous_runs"]["rows"] == 11 * 24
@@ -117,9 +126,19 @@ def test_sensors_that_reported_most_recently_are_tried_first(tmp_path):
     table = "\n".join(report["tables"]["PM2.5 sensors and when each last reported"])
     assert "2026-11-27T03:00:00Z" in table
     assert "PM2.5 sensors and when each last reported" in (tmp_path / "SUMMARY.md").read_text()
-    # only the first census answer is kept as a raw file; the rest are in the request list
+    # only the first census answer is kept as a raw file (and none of the pipeline-style lookup)
     asked = [r for r in report["requests"] if re.search(r"/sensors/\d+$", r["url"])]
-    assert [r["file"] is not None for r in asked] == [True, False]
+    assert [r["file"] is not None for r in asked] == [True, False, False, False]
+
+
+def test_the_probe_also_runs_the_stations_lookup_exactly_as_the_pipeline_does(tmp_path):
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
+    active = report["steps"]["openaq_active_stations"]
+    assert active["sensors"] == 2 and active["locations"] == 2
+    assert active["by_provider"] == {"CPCB": 2}
+    table = [k for k in report["tables"] if k.startswith("Stations the pipeline will use")]
+    assert table and "2025-" not in "".join(report["tables"][table[0]])  # fake sensors start 2024
+    assert "2024-03-01" in "".join(report["tables"][table[0]])
 
 
 def test_the_hours_are_also_asked_for_in_other_ways_to_find_what_works(tmp_path):

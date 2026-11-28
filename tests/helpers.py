@@ -119,6 +119,28 @@ def openaq_hour(ist_hour: str, value: float | None, parameter: str = "pm25") -> 
     }
 
 
+def openaq_sensor(
+    sensor_id: int, first: str | None, last: str | None, parameter: str = "pm25"
+) -> dict[str, Any]:
+    """One item of an OpenAQ ``/sensors/{id}`` answer, in the shape the real service sent on
+    2026-11-28: the sensor's own first and last reading, its coverage and its latest value."""
+    return {
+        "id": sensor_id,
+        "name": f"{parameter} µg/m³",
+        "parameter": {"id": 2, "name": parameter, "units": "µg/m³", "displayName": "PM2.5"},
+        "datetimeFirst": {"utc": utc_text(first), "local": first} if first else None,
+        "datetimeLast": {"utc": utc_text(last), "local": last} if last else None,
+        "coverage": {
+            "expectedCount": 100,
+            "observedCount": 80,
+            "percentComplete": 80.0,
+            "percentCoverage": 20.0,
+        },  # fmt: skip
+        "latest": {"datetime": {"utc": utc_text(last)}, "value": 63.5} if last else None,
+        "summary": {"min": 5.0, "median": 60.0, "max": 400.0, "avg": 80.0},
+    }
+
+
 def openaq_page(results: list[dict[str, Any]], page: int = 1, limit: int = 1000) -> dict[str, Any]:
     return {
         "meta": {

@@ -3,8 +3,15 @@ import pytest
 
 from airwatch import openaq as oq
 from airwatch.config import City
-from airwatch.http import ApiError, HttpClient
-from tests.helpers import FakeResponse, FakeSession, openaq_hour, openaq_location, openaq_page
+from airwatch.http import ApiError, AuthError, BudgetExhausted, HttpClient
+from tests.helpers import (
+    FakeResponse,
+    FakeSession,
+    openaq_hour,
+    openaq_location,
+    openaq_page,
+    openaq_sensor,
+)
 
 KOLKATA = City(id="kolkata", name="Kolkata", lat=22.5726, lon=88.3639, radius_m=20000)
 
@@ -67,6 +74,107 @@ def test_discover_reads_every_page_and_removes_duplicates(monkeypatch):
     api, session = make([FakeResponse(200, first), FakeResponse(200, second)])
     assert [s.sensor_id for s in api.discover(KOLKATA)] == [10, 20]
     assert [c["params"]["page"] for c in session.calls] == [1, 2]
+
+
+# -- finding the sensors that are really reporting -------------------------------------------------
+
+SINCE = pd.Timestamp("2024-01-01")
+
+
+def serve_sensors(locations, sensors):
+    """/locations answers with the given locations; /sensors/<id> from a table of answers."""
+
+    def replies(url, params):
+        if url.endswith("/locations"):
+            return FakeResponse(200, openaq_page(locations))
+        answer = sensors[int(url.rsplit("/", 1)[1])]
+        return (
+            answer if isinstance(answer, FakeResponse) else FakeResponse(200, openaq_page([answer]))
+        )
+
+    return replies
+
+
+def test_each_sensor_gets_its_own_dates_and_sensors_that_ended_before_the_window_are_dropped():
+    # A CPCB station as OpenAQ really lists it: one sensor that ended in 2022, one that began
+    # in 2025. The location is dated by the newest of its sensors, so it looks alive as a whole.
+    location = openaq_location(
+        5614, "Padmapukur, Howrah", [(14883, "pm25"), (12234975, "pm25")],
+        first="2018-03-09 11:00", last="2026-11-28 07:00",
+    )  # fmt: skip
+    api, session = make(
+        serve_sensors(
+            [location],
+            {
+                14883: openaq_sensor(14883, "2018-03-09 11:00", "2022-10-31 07:30"),
+                12234975: openaq_sensor(12234975, "2025-02-19 01:45", "2026-11-28 07:45"),
+            },
+        )
+    )
+    stations = api.discover(KOLKATA, active_since=SINCE)
+
+    assert [(s.sensor_id, s.location_id) for s in stations] == [(12234975, 5614)]
+    assert stations[0].first_hour == pd.Timestamp("2025-02-19 01:00")  # the sensor's, not 2018
+    assert stations[0].last_hour == pd.Timestamp("2026-11-28 07:00")
+    asked = [c["url"].rsplit("/", 1)[1] for c in session.calls]
+    assert asked == ["locations", "14883", "12234975"]
+
+
+def test_without_a_start_time_the_sensors_are_not_asked_one_by_one():
+    location = openaq_location(1, "A", [(10, "pm25")])
+    api, session = make(serve_sensors([location], {}))
+    assert [s.sensor_id for s in api.discover(KOLKATA)] == [10]
+    assert len(session.calls) == 1
+
+
+def test_a_location_silent_before_the_window_is_not_asked_about_its_sensors():
+    silent = openaq_location(
+        716, "Rabindra Bharati", [(1242, "pm25")], first="2016-06-28 10:00", last="2017-10-28 20:00"
+    )
+    api, session = make(serve_sensors([silent], {}))
+    assert api.discover(KOLKATA, active_since=SINCE) == []
+    assert len(session.calls) == 1  # only the list of locations
+
+
+def test_a_sensor_that_never_reported_is_dropped():
+    api, _ = make(
+        serve_sensors(
+            [openaq_location(1, "A", [(10, "pm25")])], {10: openaq_sensor(10, None, None)}
+        )
+    )
+    assert api.discover(KOLKATA, active_since=SINCE) == []
+
+
+def test_a_vanished_sensor_is_dropped_but_a_hiccup_keeps_the_station_with_the_locations_dates():
+    locations = [
+        openaq_location(1, "Gone", [(10, "pm25")]),
+        openaq_location(2, "Hiccup", [(20, "pm25")]),
+    ]
+    api, _ = make(
+        serve_sensors(
+            locations,
+            {
+                10: FakeResponse(404, {"detail": "not found"}, text="not found"),
+                20: FakeResponse(400, {"detail": "bad request"}, text="bad request"),
+            },
+        )
+    )
+    stations = api.discover(KOLKATA, active_since=SINCE)
+    assert [s.sensor_id for s in stations] == [20]
+    assert stations[0].last_hour == pd.Timestamp("2026-11-27 08:00")  # the location's date
+
+
+def test_a_refused_key_or_a_used_up_budget_stops_the_lookup_instead_of_giving_a_short_list():
+    location = openaq_location(1, "A", [(10, "pm25")])
+    refused = FakeResponse(401, {"detail": "no"}, text="no")
+    api, _ = make(serve_sensors([location], {10: refused}))
+    with pytest.raises(AuthError):
+        api.discover(KOLKATA, active_since=SINCE)
+
+    session = FakeSession(serve_sensors([location], {10: openaq_sensor(10, None, None)}))
+    http = HttpClient(name="openaq", session=session, max_requests=1, sleep=lambda s: None)
+    with pytest.raises(BudgetExhausted):
+        oq.OpenAQ(http, "https://api.openaq.org/v3").discover(KOLKATA, active_since=SINCE)
 
 
 def test_the_station_table_round_trips_with_unknown_dates():

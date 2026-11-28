@@ -34,9 +34,11 @@ class StubOpenAQ:
         self.fail_on = fail_on or {}  # sensor_id -> exception to raise
         self.calls: list[tuple[int, pd.Timestamp, pd.Timestamp]] = []
         self.discoveries = 0
+        self.active_since: list[pd.Timestamp | None] = []
 
-    def discover(self, city):
+    def discover(self, city, active_since=None):
         self.discoveries += 1
+        self.active_since.append(active_since)
         result = self.stations[city.id]
         if isinstance(result, Exception):
             raise result
@@ -98,11 +100,18 @@ def test_a_known_sensor_re_reads_the_last_week_because_values_arrive_late():
     assert start == pd.Timestamp("2026-11-20 06:00") and end == pd.Timestamp("2026-11-27 09:00")
 
 
-def test_a_sensor_that_stopped_before_the_window_is_skipped():
+def test_a_never_downloaded_sensor_that_stopped_before_the_history_window_is_skipped():
+    cfg = make_config()
+    assert ingest.sensor_window(sensor_row(last="2023-06-01 00:00"), cfg, {}, NOW) is None
+
+
+def test_a_downloaded_sensor_is_asked_again_even_if_the_weekly_station_table_looks_old():
+    """The table is refreshed weekly (and a failed refresh keeps the old one), so its "last
+    reading" can be older than the re-read window while the sensor is perfectly alive."""
     cfg = make_config()
     state = {"openaq": {"11": {"fetched_to": "2026-11-27 06:00"}}}
-    assert ingest.sensor_window(sensor_row(last="2025-06-01 00:00"), cfg, state, NOW) is None
-    assert ingest.sensor_window(sensor_row(last="2023-06-01 00:00"), cfg, {}, NOW) is None
+    window = ingest.sensor_window(sensor_row(last="2026-11-12 00:00"), cfg, state, NOW)
+    assert window == (pd.Timestamp("2026-11-20 06:00"), pd.Timestamp("2026-11-27 09:00"))
 
 
 # -- downloading ---------------------------------------------------------------------------------
@@ -228,6 +237,28 @@ def test_stations_are_looked_up_once_a_week(tmp_path):
     ingest.refresh_stations(cfg, api, store, NOW + pd.Timedelta(days=9), force=True)
     assert api.discoveries == 9
     assert len(store.load_stations()) == 3
+
+
+def test_the_lookup_leaves_out_sensors_that_stopped_before_the_history_starts(tmp_path):
+    cfg, store = make_config(), Store(tmp_path)
+    api = StubOpenAQ(stations={c.id: [station(city=c.id)] for c in cfg.cities})
+    ingest.refresh_stations(cfg, api, store, NOW)
+    assert api.active_since == [cfg.start] * 3
+
+
+def test_a_failed_lookup_is_tried_again_on_the_next_run_not_a_week_later(tmp_path):
+    cfg, store = make_config(), Store(tmp_path)
+    good = {c.id: [station(city=c.id, sensor=11 + i * 100)] for i, c in enumerate(cfg.cities)}
+    broken = {**good, "delhi": ApiError("temporarily down")}
+    ingest.refresh_stations(cfg, StubOpenAQ(stations=broken), store, NOW)
+    assert "stations_refreshed" not in store.load_state()
+
+    api = StubOpenAQ(stations=good)
+    ingest.refresh_stations(cfg, api, store, NOW + pd.Timedelta(days=1))
+    assert api.discoveries == 3  # asked again the very next day
+    assert "stations_refreshed" in store.load_state()
+    ingest.refresh_stations(cfg, api, store, NOW + pd.Timedelta(days=2))
+    assert api.discoveries == 3  # and now it is fresh for a week
 
 
 def test_a_city_whose_lookup_fails_keeps_its_old_stations(tmp_path):

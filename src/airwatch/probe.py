@@ -230,6 +230,29 @@ def run_probe(
             ],
         }
 
+    def active_stations() -> dict[str, Any]:
+        """The station list the way the pipeline builds it: only sensors that reported at some
+        time since the history starts, each with its own first and last hour."""
+        recorder.keep_raw = False  # dozens of small answers; the table below shows what matters
+        try:
+            found = openaq.discover(city, active_since=cfg.start)
+        finally:
+            recorder.keep_raw = True
+        by_provider: dict[str, int] = {}
+        for station in found:
+            by_provider[station.provider] = by_provider.get(station.provider, 0) + 1
+        tables["Stations the pipeline will use (history starts " + str(cfg.start.date()) + ")"] = [
+            f"{s.sensor_id:>9} {s.location_id:>8} {s.provider[:16]:<16} {str(s.first_hour):<20} "
+            f"{str(s.last_hour):<20} {s.name[:40]}"
+            for s in found
+        ]
+        return {
+            "sensors": len(found),
+            "locations": len({s.location_id for s in found}),
+            "by_provider": by_provider,
+            "min_stations_needed": city.min_stations,
+        }
+
     def hours_variants() -> dict[str, Any]:
         """Ask the sensor that reported most recently for its hours in several ways, to see which
         way gets rows: no dates, the last 7 days, and the raw (not hourly) measurements."""
@@ -331,6 +354,7 @@ def run_probe(
 
     step("openaq_stations", find_stations)
     step("openaq_sensor_census", census)
+    step("openaq_active_stations", active_stations)
     step("openaq_hours_variants", hours_variants)
     step("openaq_recent_hours", recent_hours)
     step("openaq_long_window", long_window)

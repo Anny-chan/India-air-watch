@@ -73,13 +73,15 @@ def refresh_stations(
         return known
 
     parts: list[pd.DataFrame] = []
+    all_listed = True
     for city in cfg.cities:
         try:
-            stations: list[Station] = openaq.discover(city)
+            stations: list[Station] = openaq.discover(city, active_since=cfg.start)
         except AuthError:
             raise
         except ApiError as error:
             log.error("could not list stations for %s: %s (keeping the old list)", city.id, error)
+            all_listed = False
             parts.append(known[known["city"].astype(str) == city.id])
             continue
         if not stations:
@@ -90,8 +92,9 @@ def refresh_stations(
     for column in ("first_hour", "last_hour"):
         frame[column] = as_ns(pd.to_datetime(frame[column]))
     store.save_stations(frame)
-    state["stations_refreshed"] = now.strftime(HOUR_FORMAT)
-    store.save_state(state)
+    if all_listed:  # otherwise the next run tries again instead of waiting another week
+        state["stations_refreshed"] = now.strftime(HOUR_FORMAT)
+        store.save_state(state)
     return frame
 
 
@@ -109,9 +112,13 @@ def sensor_window(
         start = max(
             start, as_ns(pd.Timestamp(fetched)) - pd.Timedelta(hours=cfg.openaq.overlap_hours)
         )
-    last = station.get("last_hour")
-    if pd.notna(last) and pd.Timestamp(last) < start:
-        return None  # the station stopped reporting before the window we would ask for
+    else:
+        # Never downloaded. A sensor that stopped before the history window has nothing to give.
+        # (A sensor already downloaded is always asked again: the station table is only
+        # refreshed weekly, so its "last reading" can be old without the sensor being silent.)
+        last = station.get("last_hour")
+        if pd.notna(last) and pd.Timestamp(last) < start:
+            return None
     if start >= end:
         return None
     return start, end
