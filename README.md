@@ -240,9 +240,9 @@ tests/                                 offline tests with fake providers and a s
   of the centre are used, and within 25 km for Delhi, which brings in 11 of Delhi's 49 monitors
   from Noida, Ghaziabad, Gurugram and Faridabad, and three of Kolkata's from Howrah. A city mean
   is not what a person breathes on their street.
-- **The source feed has gaps.** About 8% of the days in each city's history have no usable value,
-  and they are the same runs of days in all three cities (for example 11 to 20 January 2026), so
-  they come from the data feed, not from single monitors.
+- **The source feed has gaps.** About 7% of the days in each city's history (46 to 48 of 647) have
+  no usable value, and 46 of them are the same days in all three cities (for example 11 to 20
+  January 2026), so they come from the data feed, not from single monitors.
 - The weather forecast used live is a little fresher than the archived forecasts the model learned
   from. This should make live forecasts slightly better, not worse, and the live record shows
   whether it does.

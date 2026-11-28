@@ -221,3 +221,53 @@ from what the documentation suggests, and each changed the code:
 The checks behind each statement are the probe's summary and its saved raw answers; the code that
 copes with them is tested with answers in the same shape (`tests/helpers.py`).
 
+## 12. What the first replay showed
+
+The first replay on real data ran on 28 November 2026 and covers 21 February to 27 November 2026,
+retrained every 30 days; the numbers are in the README and on the dashboard. The code that builds
+features, fits models, calibrates ranges, scores them and cleans readings, and the `model`,
+`backtest` and `alerts` settings, are exactly as committed on 27 November 2026, before any real
+data was downloaded (`git log` shows no later commit for those files; `config.yaml` has changed
+since only in two download settings, `weather.chunk_days` and `weather.history_start`). This is
+what came out, most important first:
+
+- **The weather forecast helps in every city and for every forecast day.** Taking it away raised
+  the typical miss in all 9 combinations, by 0.5 to 3.1 µg/m³, and each 95% interval stayed above
+  zero. Without it, the boosted model's gain over yesterday's value for tomorrow and the day after
+  was between −12% and +2%, and every one of those intervals included zero. This is the clearest
+  finding. It is measured with archived forecasts, the predictions that existed at the time, which
+  is all a live forecast has; using the weather that actually happened would test something the
+  live system can never have.
+- **The boosted model's typical miss was smaller than yesterday's value repeated in all 9
+  combinations, but the 95% interval was entirely above zero in only 3** (Delhi for the same day,
+  Kolkata for tomorrow and for the day after). In the other 6 the interval includes zero (for
+  Delhi's day after only just: −0.4% to +28%). About nine months of test days cannot tell the
+  model from the simple guess there.
+- **The linear model had the smaller typical miss in 6 of 9** (all three days in Bengaluru, Delhi
+  for tomorrow and the day after, Kolkata for the day after). The boosted model had it in the
+  other 3: Delhi and Kolkata for the same day, and Kolkata for tomorrow, where the two differ by
+  0.001 µg/m³. The summary has no interval for the difference between these two models, so none
+  of these gaps is called clear. Section 3 said that if the linear model beat the boosted one the
+  dashboard would say so, and it does. Nothing was changed because of this. Choosing a model from
+  the test result would make the test less honest, and winter, which the replay does not contain,
+  is where a non-linear model has most to gain. That is a hypothesis, not a finding. Once winter
+  days are in the replay, a decision to keep, replace or combine the models will be a commit whose
+  message carries this result.
+- **The 80% ranges were a little too narrow.** After calibration they held on 74% to 79% of the
+  days; the raw quantile ranges held on 48% to 60%, so the calibration did most of the work but not
+  all of it. It looks back 180 days of scored forecasts. Other window lengths have not been tried.
+- **The replay has no winter.** The city series start on 19 February 2025 (section 11) and the
+  first 365 days are for training only, so the first test day is 21 February 2026: December 2025
+  and January 2026 are in the training data, and none of their days is tested. The README and the
+  dashboard say so in the same sentence (`reports.replay_season_note`). The live record will be the
+  first test on winter days.
+- **About 7% of the days have no usable value** (46 to 48 of the 647 days from 19 February 2025 to
+  27 November 2026), and 46 of them are the same days in all three cities (for example 11 to 20
+  January 2026), so the gaps come from the data feed, not from single monitors.
+
+The first live forecasts were saved on the afternoon of 28 November 2026 (13:50 IST, `issued_at` in
+`ledger/forecasts.csv`) by a run started by hand, not at 09:10 IST by the schedule. Every PM2.5
+input of a forecast comes from days before the issue day (`features.pm_features`), so the later
+hour gave the model none of that day's readings. The weather forecast is the latest one available
+when the run starts, so for this run it was an afternoon forecast, which is the difference the
+README lists under weather freshness. From the next day the schedule issues the forecasts.
