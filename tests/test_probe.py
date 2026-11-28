@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -21,7 +22,30 @@ NOW = pd.Timestamp("2026-11-27 09:20")
 SECRET = "super-secret-key"
 
 
+# When each PM2.5 sensor itself last reported (the location may report later than its sensor).
+SENSOR_LAST = {11: "2026-11-21T03:00:00Z", 21: "2026-11-27T03:00:00Z"}
+
+
+def sensor_item(sensor_id: int) -> dict:
+    """One answer of ``/sensors/{id}`` as documented: dates, coverage and the latest value."""
+    last = SENSOR_LAST[sensor_id]
+    return {
+        "id": sensor_id,
+        "name": "pm25 µg/m³",
+        "parameter": {"id": 2, "name": "pm25", "units": "µg/m³"},
+        "datetimeFirst": {"utc": "2024-03-01T00:30:00Z"},
+        "datetimeLast": {"utc": last},
+        "coverage": {"observedCount": 5000, "percentComplete": 61.2},
+        "latest": {"datetime": {"utc": last}, "value": 63.5},
+    }
+
+
 def serve(url: str, params: dict) -> FakeResponse:
+    sensor = re.search(r"/sensors/(\d+)$", url)
+    if sensor:
+        return FakeResponse(200, openaq_page([sensor_item(int(sensor.group(1)))]))
+    if url.endswith("/measurements"):
+        return FakeResponse(200, openaq_page([{"value": 71.0, "period": {"label": "raw"}}]))
     if url.endswith("/locations"):
         stations = [
             openaq_location(1, "Alipore", [(11, "pm25")]),
@@ -31,10 +55,15 @@ def serve(url: str, params: dict) -> FakeResponse:
             200, openaq_page(stations), headers={"x-ratelimit-limit": "60", "x-ratelimit-used": "1"}
         )
     if url.endswith("/hours"):
+        if "datetime_from" not in params:  # no dates: the service starts from the oldest hours
+            return FakeResponse(200, openaq_page([openaq_hour("2024-03-01 06:00", 90.0)]))
         start = pd.Timestamp(params["datetime_from"]).tz_localize(None) + IST_OFFSET
-        stop = pd.Timestamp(params["datetime_to"]).tz_localize(None) + IST_OFFSET
+        stop = NOW.floor("h")
+        if "datetime_to" in params:
+            stop = pd.Timestamp(params["datetime_to"]).tz_localize(None) + IST_OFFSET
         hours = pd.date_range(start.floor("h"), stop.floor("h") - pd.Timedelta(hours=1), freq="h")
-        return FakeResponse(200, openaq_page([openaq_hour(str(h), 80.0 + h.hour) for h in hours]))
+        rows = [openaq_hour(str(h), 80.0 + h.hour) for h in hours][: params.get("limit", 1000)]
+        return FakeResponse(200, openaq_page(rows))
     if "air-quality" in url:
         past, ahead = params["past_days"], params["forecast_days"]
         start = NOW.normalize() - pd.Timedelta(days=past)
@@ -58,9 +87,9 @@ def test_every_step_runs_through_the_projects_own_clients_and_is_recorded(tmp_pa
     report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
     assert report["all_ok"], {k: v.get("error") for k, v in report["steps"].items() if not v["ok"]}
     assert list(report["steps"]) == [
-        "openaq_stations", "openaq_recent_hours", "openaq_long_window", "meteo_previous_runs",
-        "meteo_previous_runs_past_days", "meteo_archive_depth", "meteo_forecast", "cams_history",
-        "cams_forecast",
+        "openaq_stations", "openaq_sensor_census", "openaq_hours_variants", "openaq_recent_hours",
+        "openaq_long_window", "meteo_previous_runs", "meteo_previous_runs_past_days",
+        "meteo_archive_depth", "meteo_forecast", "cams_history", "cams_forecast",
     ]  # fmt: skip
     assert report["steps"]["openaq_stations"]["stations"] == 2
     assert report["steps"]["openaq_recent_hours"]["sensors"]["11"]["rows"] == 4 * 24 + 9
@@ -74,6 +103,47 @@ def test_every_step_runs_through_the_projects_own_clients_and_is_recorded(tmp_pa
     assert (tmp_path / "report.json").exists() and "OK   openaq_stations" in (
         tmp_path / "SUMMARY.md"
     ).read_text()
+
+
+def test_sensors_that_reported_most_recently_are_tried_first(tmp_path):
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
+    census = report["steps"]["openaq_sensor_census"]
+    assert census["pm25_sensors"] == 2 and census["errors"] == 0
+    # sensor 21 reported this morning, sensor 11 six days ago
+    assert census["last_reading_within_days"] == {"2": 1, "7": 2, "30": 2, "365": 2}
+    assert [n["id"] for n in census["newest"]] == [21, 11]
+    assert list(report["steps"]["openaq_recent_hours"]["sensors"]) == ["21", "11"]
+    assert report["steps"]["openaq_long_window"]["sensor_id"] == 21
+    table = "\n".join(report["tables"]["PM2.5 sensors and when each last reported"])
+    assert "2026-11-27T03:00:00Z" in table
+    assert "PM2.5 sensors and when each last reported" in (tmp_path / "SUMMARY.md").read_text()
+    # only the first census answer is kept as a raw file; the rest are in the request list
+    asked = [r for r in report["requests"] if re.search(r"/sensors/\d+$", r["url"])]
+    assert [r["file"] is not None for r in asked] == [True, False]
+
+
+def test_the_hours_are_also_asked_for_in_other_ways_to_find_what_works(tmp_path):
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
+    variants = report["steps"]["openaq_hours_variants"]
+    assert variants["sensor_id"] == 21
+    assert variants["hours_without_dates"]["rows_returned"] == 1
+    assert variants["hours_last_7_days"]["rows_returned"] == 3
+    assert variants["raw_measurements_last_7_days"]["rows_returned"] == 1
+    assert '"value": 71.0' in variants["raw_measurements_last_7_days"]["first_row"]
+
+
+def test_a_sensor_that_cannot_be_read_does_not_stop_the_census(tmp_path):
+    def uneven(url, params):
+        if url.endswith("/sensors/11"):
+            return FakeResponse(404, {"detail": "not found"}, text="not found")
+        return serve(url, params)
+
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(uneven))
+    census = report["steps"]["openaq_sensor_census"]
+    assert census["ok"] and census["errors"] == 1 and census["pm25_sensors"] == 2
+    assert report["steps"]["openaq_recent_hours"]["ok"]  # carries on with the sensor it could read
+    table = "\n".join(report["tables"]["PM2.5 sensors and when each last reported"])
+    assert "ERROR" in table and "404" in table
 
 
 def test_a_failing_step_is_recorded_and_the_others_still_run(tmp_path):
@@ -101,6 +171,8 @@ def test_without_stations_the_download_steps_fail_with_a_clear_reason(tmp_path):
 
     report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(empty))
     assert report["steps"]["openaq_stations"]["stations"] == 0
+    for name in ("openaq_sensor_census", "openaq_hours_variants", "openaq_recent_hours"):
+        assert not report["steps"][name]["ok"], name
     assert "no stations" in report["steps"]["openaq_recent_hours"]["error"]
 
 

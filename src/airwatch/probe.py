@@ -28,7 +28,7 @@ import requests
 from .clients import make_meteo, make_openaq
 from .config import Config
 from .store import atomic_write_text
-from .timeutil import HOUR_FORMAT, day
+from .timeutil import HOUR_FORMAT, day, ist_to_utc_text
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +43,7 @@ class Recorder:
         self.out = out
         self.session = session or requests.Session()
         self.records: list[dict[str, Any]] = []
+        self.keep_raw = True  # switched off while asking about dozens of sensors one by one
 
     def get(self, url: str, params=None, headers=None, timeout=None):
         started = time.monotonic()
@@ -51,9 +52,10 @@ class Recorder:
         body = response.text or ""
         parsed = urlparse(url)
         name = f"{number:02d}_{parsed.netloc.split('.')[0]}_{Path(parsed.path).name}.json"
-        raw = self.out / "raw" / name
-        raw.parent.mkdir(parents=True, exist_ok=True)
-        raw.write_text(body[:MAX_BODY_BYTES], encoding="utf-8")
+        if self.keep_raw:
+            raw = self.out / "raw" / name
+            raw.parent.mkdir(parents=True, exist_ok=True)
+            raw.write_text(body[:MAX_BODY_BYTES], encoding="utf-8")
         interesting = {
             k: v
             for k, v in response.headers.items()
@@ -69,7 +71,7 @@ class Recorder:
                 "bytes": len(body),
                 "truncated": len(body) > MAX_BODY_BYTES,
                 "headers": interesting,
-                "file": f"raw/{name}",
+                "file": f"raw/{name}" if self.keep_raw else None,
             }
         )
         return response
@@ -88,6 +90,44 @@ def _describe_frame(frame: pd.DataFrame | pd.Series) -> dict[str, Any]:
     return info
 
 
+def _utc_of(block: Any) -> str | None:
+    text = block.get("utc") if isinstance(block, dict) else None
+    return str(text) if text else None
+
+
+def _sensor_facts(item: dict[str, Any]) -> dict[str, Any]:
+    """What OpenAQ says about one sensor itself (not about the location it sits in)."""
+    latest = item.get("latest") if isinstance(item.get("latest"), dict) else {}
+    coverage = item.get("coverage") if isinstance(item.get("coverage"), dict) else {}
+    return {
+        "first": _utc_of(item.get("datetimeFirst")),
+        "last": _utc_of(item.get("datetimeLast")),
+        "latest": _utc_of(latest.get("datetime")),
+        "latest_value": latest.get("value"),
+        "observed": coverage.get("observedCount"),
+        "complete_pct": coverage.get("percentComplete"),
+    }
+
+
+def _short(value: Any, limit: int = 420) -> str:
+    return json.dumps(value, ensure_ascii=False, default=str)[:limit]
+
+
+def _census_table(rows: list[dict[str, Any]]) -> list[str]:
+    head = f"{'sensor':>7} {'location':>8} {'provider':<16} {'first (UTC)':<21} {'last (UTC)':<21}"
+    lines = [head + f" {'obs':>7} {'compl%':>6}  name"]
+    for row in rows:
+        if "error" in row:
+            lines.append(f"{row['id']:>7} {row['location_id']:>8} ERROR {row['error']}")
+            continue
+        lines.append(
+            f"{row['id']:>7} {row['location_id']:>8} {row['provider'][:16]:<16} "
+            f"{str(row['first']):<21} {str(row['last']):<21} "
+            f"{str(row['observed']):>7} {str(row['complete_pct']):>6}  {row['name'][:40]}"
+        )
+    return lines
+
+
 def run_probe(
     cfg: Config, city_id: str, out: Path, now: pd.Timestamp, session: Any = None
 ) -> dict[str, Any]:
@@ -99,7 +139,9 @@ def run_probe(
     meteo = make_meteo(cfg, session=recorder)
     today = day(now)
     steps: dict[str, Any] = {}
+    tables: dict[str, list[str]] = {}
     stations: list[Any] = []
+    active: list[int] = []  # PM2.5 sensors that themselves reported lately, newest first
 
     def step(name: str, action: Callable[[], dict[str, Any]]) -> None:
         first_record = len(recorder.records)
@@ -131,11 +173,96 @@ def run_probe(
             ],
         }
 
+    def sensors_to_try(count: int) -> list[Any]:
+        """Sensors that reported lately come first (see the census); otherwise the first few."""
+        by_id = {s.sensor_id: s for s in stations}
+        chosen = [by_id[i] for i in active[:count] if i in by_id]
+        return chosen or stations[:count]
+
+    def census() -> dict[str, Any]:
+        """Ask every PM2.5 sensor for its own first and last reading. The station list only has
+        the dates of the whole location, and a location holds many sensors (CO, NO2, PM10, ...),
+        so a location can still report while its PM2.5 sensor has long been silent."""
+        if not stations:
+            raise RuntimeError("no stations were found, so there is nothing to ask about")
+        rows: list[dict[str, Any]] = []
+        item_keys: list[str] = []
+        try:
+            for number, station in enumerate(stations):
+                recorder.keep_raw = number == 0  # one raw answer shows the shape of all of them
+                base = {
+                    "id": station.sensor_id,
+                    "location_id": station.location_id,
+                    "name": station.name,
+                    "provider": station.provider,
+                }
+                try:
+                    url = f"{openaq.base_url}/sensors/{station.sensor_id}"
+                    payload = openaq.http.get_json(url, {})
+                    found = (payload.get("results") or []) if isinstance(payload, dict) else []
+                    item = found[0] if found else {}
+                    item_keys = item_keys or sorted(item)
+                    rows.append({**base, **_sensor_facts(item)})
+                except Exception as error:  # one sensor failing must not hide the others
+                    rows.append({**base, "error": f"{type(error).__name__}: {error}"[:200]})
+        finally:
+            recorder.keep_raw = True
+
+        reported = sorted((r for r in rows if r.get("last")), key=lambda r: r["last"], reverse=True)
+        active.extend(r["id"] for r in reported)
+        hour = now.floor("h")
+        cutoffs = {n: ist_to_utc_text(hour - pd.Timedelta(days=n)) for n in (2, 7, 30, 365)}
+        recent = [r for r in reported if r["last"] >= cutoffs[7]]
+        tables["PM2.5 sensors and when each last reported"] = _census_table(
+            reported + [r for r in rows if "error" in r or not r.get("last")]
+        )
+        return {
+            "pm25_sensors": len(rows),
+            "errors": sum(1 for r in rows if "error" in r),
+            "last_reading_within_days": {
+                str(n): sum(1 for r in reported if r["last"] >= cut) for n, cut in cutoffs.items()
+            },
+            "providers_active_in_last_7_days": sorted({r["provider"] for r in recent}),
+            "sensor_answer_keys": item_keys,
+            "newest": [
+                {k: r[k] for k in ("id", "first", "last", "latest", "latest_value")}
+                for r in reported[:3]
+            ],
+        }
+
+    def hours_variants() -> dict[str, Any]:
+        """Ask the sensor that reported most recently for its hours in several ways, to see which
+        way gets rows: no dates, the last 7 days, and the raw (not hourly) measurements."""
+        if not active:
+            raise RuntimeError("no sensor with a reading date was found")
+        sensor_id = active[0]
+        base = f"{openaq.base_url}/sensors/{sensor_id}"
+        week = ist_to_utc_text(today - pd.Timedelta(days=7))
+        asks = {
+            "hours_without_dates": ("hours", {"limit": 3}),
+            "hours_last_7_days": ("hours", {"datetime_from": week, "limit": 3}),
+            "raw_measurements_last_7_days": ("measurements", {"datetime_from": week, "limit": 3}),
+        }
+        result: dict[str, Any] = {"sensor_id": sensor_id}
+        for label, (endpoint, params) in asks.items():
+            try:
+                payload = openaq.http.get_json(f"{base}/{endpoint}", params)
+                rows = (payload.get("results") or []) if isinstance(payload, dict) else []
+                meta = payload.get("meta") if isinstance(payload, dict) else {}
+                result[label] = {
+                    "found": (meta or {}).get("found"),
+                    "rows_returned": len(rows),
+                    "first_row": _short(rows[0]) if rows else None,
+                }
+            except Exception as error:
+                result[label] = {"error": f"{type(error).__name__}: {error}"[:300]}
+        return result
+
     def recent_hours() -> dict[str, Any]:
         if not stations:
             raise RuntimeError("no stations were found, so there is nothing to download")
         result = {}
-        for station in stations[:3]:
+        for station in sensors_to_try(3):
             frame = openaq.hours(station.sensor_id, today - pd.Timedelta(days=4), now.floor("h"))
             result[str(station.sensor_id)] = {
                 "rows": int(len(frame)),
@@ -148,7 +275,7 @@ def run_probe(
     def long_window() -> dict[str, Any]:
         if not stations:
             raise RuntimeError("no stations were found")
-        busiest = max(stations, key=lambda s: (s.last_hour is not None, str(s.last_hour)))
+        busiest = sensors_to_try(1)[0]
         span = cfg.openaq.chunk_days
         frame = openaq.hours(busiest.sensor_id, today - pd.Timedelta(days=span), today)
         return {
@@ -203,6 +330,8 @@ def run_probe(
         return _describe_frame(meteo.cams(city.lat, city.lon, past_days=0, forecast_days=3))
 
     step("openaq_stations", find_stations)
+    step("openaq_sensor_census", census)
+    step("openaq_hours_variants", hours_variants)
     step("openaq_recent_hours", recent_hours)
     step("openaq_long_window", long_window)
     step("meteo_previous_runs", previous_runs)
@@ -217,6 +346,7 @@ def run_probe(
         "generated_at": now.strftime(HOUR_FORMAT),
         "all_ok": all(s["ok"] for s in steps.values()),
         "steps": steps,
+        "tables": tables,
         "requests": recorder.records,
     }
     atomic_write_text(
@@ -238,7 +368,9 @@ def summary_text(report: dict[str, Any]) -> str:
             ensure_ascii=False,
             default=str,
         )
-        lines.append(f"- {mark} {name}: {detail[:2500]}")
+        lines.append(f"- {mark} {name}: {detail[:4000]}")
+    for title, rows in report.get("tables", {}).items():
+        lines += ["", f"## {title}", "", "```", *rows, "```"]
     lines += ["", "## Requests", ""]
     for record in report["requests"]:
         shown = {k: v for k, v in record["params"].items() if k != "hourly"}
