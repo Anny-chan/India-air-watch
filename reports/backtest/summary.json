@@ -1,0 +1,1112 @@
+{
+  "cities": {
+    "bengaluru": {
+      "0": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.0,
+              "fn": 6,
+              "fp": 0,
+              "precision": null,
+              "recall": 0.0,
+              "tn": 247,
+              "tp": 0
+            },
+            "n_positive": 6,
+            "persistence": {
+              "f1": 0.3333,
+              "fn": 4,
+              "fp": 4,
+              "precision": 0.3333,
+              "recall": 0.3333,
+              "tn": 243,
+              "tp": 2
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": null,
+              "fn": 0,
+              "fp": 0,
+              "precision": null,
+              "recall": null,
+              "tn": 253,
+              "tp": 0
+            },
+            "n_positive": 0,
+            "persistence": {
+              "f1": null,
+              "fn": 0,
+              "fp": 0,
+              "precision": null,
+              "recall": null,
+              "tn": 253,
+              "tp": 0
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.9328,
+            "within_one": 1.0
+          },
+          "persistence": {
+            "exact": 0.9051,
+            "within_one": 1.0
+          }
+        },
+        "first_target": "2026-02-21",
+        "interval": {
+          "coverage_calibrated": 0.7945,
+          "coverage_raw": 0.5494,
+          "nominal": 0.8,
+          "width_calibrated": 11.6766,
+          "width_raw": 7.5322
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": -5.217,
+            "mae": 8.263,
+            "rmse": 11.4234
+          },
+          "gbm": {
+            "bias": -0.8011,
+            "mae": 3.6921,
+            "rmse": 5.2258
+          },
+          "gbm_noweather": {
+            "bias": -0.9948,
+            "mae": 4.1967,
+            "rmse": 6.005
+          },
+          "persistence": {
+            "bias": -0.0458,
+            "mae": 4.085,
+            "rmse": 5.7474
+          },
+          "ridge": {
+            "bias": -0.4046,
+            "mae": 3.5887,
+            "rmse": 5.3408
+          }
+        },
+        "n": 253,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": -0.7193,
+            "ci_low": -1.4299,
+            "value": -1.0228
+          },
+          "gbm": {
+            "ci_high": 0.2071,
+            "ci_low": -0.0985,
+            "value": 0.0962
+          },
+          "gbm_noweather": {
+            "ci_high": 0.1029,
+            "ci_low": -0.2613,
+            "value": -0.0273
+          },
+          "ridge": {
+            "ci_high": 0.2123,
+            "ci_low": -0.0002,
+            "value": 0.1215
+          }
+        },
+        "weather_gain": {
+          "ci_high": 0.8209,
+          "ci_low": 0.2163,
+          "mae_reduction": 0.5046
+        }
+      },
+      "1": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.0,
+              "fn": 6,
+              "fp": 0,
+              "precision": null,
+              "recall": 0.0,
+              "tn": 241,
+              "tp": 0
+            },
+            "n_positive": 6,
+            "persistence": {
+              "f1": 0.1667,
+              "fn": 5,
+              "fp": 5,
+              "precision": 0.1667,
+              "recall": 0.1667,
+              "tn": 236,
+              "tp": 1
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": null,
+              "fn": 0,
+              "fp": 0,
+              "precision": null,
+              "recall": null,
+              "tn": 247,
+              "tp": 0
+            },
+            "n_positive": 0,
+            "persistence": {
+              "f1": null,
+              "fn": 0,
+              "fp": 0,
+              "precision": null,
+              "recall": null,
+              "tn": 247,
+              "tp": 0
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.8866,
+            "within_one": 1.0
+          },
+          "persistence": {
+            "exact": 0.8502,
+            "within_one": 0.996
+          }
+        },
+        "first_target": "2026-02-22",
+        "interval": {
+          "coverage_calibrated": 0.7773,
+          "coverage_raw": 0.5951,
+          "nominal": 0.8,
+          "width_calibrated": 15.2422,
+          "width_raw": 9.6729
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": -5.4951,
+            "mae": 8.3336,
+            "rmse": 11.5384
+          },
+          "gbm": {
+            "bias": -2.0045,
+            "mae": 5.368,
+            "rmse": 7.7592
+          },
+          "gbm_noweather": {
+            "bias": -2.4241,
+            "mae": 6.3838,
+            "rmse": 9.0529
+          },
+          "persistence": {
+            "bias": 0.078,
+            "mae": 5.9067,
+            "rmse": 9.0007
+          },
+          "ridge": {
+            "bias": -1.2506,
+            "mae": 4.7904,
+            "rmse": 7.1763
+          }
+        },
+        "n": 247,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": -0.1981,
+            "ci_low": -0.7494,
+            "value": -0.4109
+          },
+          "gbm": {
+            "ci_high": 0.2348,
+            "ci_low": -0.1877,
+            "value": 0.0912
+          },
+          "gbm_noweather": {
+            "ci_high": 0.0533,
+            "ci_low": -0.3396,
+            "value": -0.0808
+          },
+          "ridge": {
+            "ci_high": 0.2774,
+            "ci_low": 0.0631,
+            "value": 0.189
+          }
+        },
+        "weather_gain": {
+          "ci_high": 1.751,
+          "ci_low": 0.2789,
+          "mae_reduction": 1.0158
+        }
+      },
+      "2": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.0,
+              "fn": 6,
+              "fp": 0,
+              "precision": null,
+              "recall": 0.0,
+              "tn": 237,
+              "tp": 0
+            },
+            "n_positive": 6,
+            "persistence": {
+              "f1": 0.1667,
+              "fn": 5,
+              "fp": 5,
+              "precision": 0.1667,
+              "recall": 0.1667,
+              "tn": 232,
+              "tp": 1
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": null,
+              "fn": 0,
+              "fp": 0,
+              "precision": null,
+              "recall": null,
+              "tn": 243,
+              "tp": 0
+            },
+            "n_positive": 0,
+            "persistence": {
+              "f1": null,
+              "fn": 0,
+              "fp": 0,
+              "precision": null,
+              "recall": null,
+              "tn": 243,
+              "tp": 0
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.8807,
+            "within_one": 1.0
+          },
+          "persistence": {
+            "exact": 0.8313,
+            "within_one": 0.9877
+          }
+        },
+        "first_target": "2026-02-23",
+        "interval": {
+          "coverage_calibrated": 0.786,
+          "coverage_raw": 0.5432,
+          "nominal": 0.8,
+          "width_calibrated": 16.8475,
+          "width_raw": 9.9795
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": -5.6753,
+            "mae": 8.3609,
+            "rmse": 11.6303
+          },
+          "gbm": {
+            "bias": -2.5318,
+            "mae": 5.7963,
+            "rmse": 8.7576
+          },
+          "gbm_noweather": {
+            "bias": -3.4658,
+            "mae": 7.5208,
+            "rmse": 10.6344
+          },
+          "persistence": {
+            "bias": 0.0454,
+            "mae": 6.9504,
+            "rmse": 10.8982
+          },
+          "ridge": {
+            "bias": -2.4914,
+            "mae": 5.7732,
+            "rmse": 8.6787
+          }
+        },
+        "n": 243,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": -0.0223,
+            "ci_low": -0.5157,
+            "value": -0.2029
+          },
+          "gbm": {
+            "ci_high": 0.2978,
+            "ci_low": -0.104,
+            "value": 0.166
+          },
+          "gbm_noweather": {
+            "ci_high": 0.0568,
+            "ci_low": -0.3509,
+            "value": -0.0821
+          },
+          "ridge": {
+            "ci_high": 0.275,
+            "ci_low": -0.0093,
+            "value": 0.1694
+          }
+        },
+        "weather_gain": {
+          "ci_high": 2.5258,
+          "ci_low": 0.8069,
+          "mae_reduction": 1.7245
+        }
+      }
+    },
+    "delhi": {
+      "0": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.8586,
+              "fn": 11,
+              "fp": 16,
+              "precision": 0.8367,
+              "recall": 0.8817,
+              "tn": 145,
+              "tp": 82
+            },
+            "n_positive": 93,
+            "persistence": {
+              "f1": 0.8065,
+              "fn": 18,
+              "fp": 18,
+              "precision": 0.8065,
+              "recall": 0.8065,
+              "tn": 143,
+              "tp": 75
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": 0.8493,
+              "fn": 10,
+              "fp": 1,
+              "precision": 0.9688,
+              "recall": 0.7561,
+              "tn": 212,
+              "tp": 31
+            },
+            "n_positive": 41,
+            "persistence": {
+              "f1": 0.7952,
+              "fn": 8,
+              "fp": 9,
+              "precision": 0.7857,
+              "recall": 0.8049,
+              "tn": 204,
+              "tp": 33
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.7087,
+            "within_one": 0.9961
+          },
+          "persistence": {
+            "exact": 0.6457,
+            "within_one": 0.9724
+          }
+        },
+        "first_target": "2026-02-21",
+        "interval": {
+          "coverage_calibrated": 0.7795,
+          "coverage_raw": 0.5984,
+          "nominal": 0.8,
+          "width_calibrated": 34.1455,
+          "width_raw": 24.2428
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": 4.2229,
+            "mae": 20.0344,
+            "rmse": 31.8172
+          },
+          "gbm": {
+            "bias": 1.0573,
+            "mae": 10.3909,
+            "rmse": 15.8212
+          },
+          "gbm_noweather": {
+            "bias": 2.4962,
+            "mae": 11.576,
+            "rmse": 17.2924
+          },
+          "persistence": {
+            "bias": 0.1088,
+            "mae": 12.9524,
+            "rmse": 19.623
+          },
+          "ridge": {
+            "bias": -1.167,
+            "mae": 11.3347,
+            "rmse": 17.7308
+          }
+        },
+        "n": 254,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": -0.1568,
+            "ci_low": -0.8597,
+            "value": -0.5468
+          },
+          "gbm": {
+            "ci_high": 0.3014,
+            "ci_low": 0.1239,
+            "value": 0.1978
+          },
+          "gbm_noweather": {
+            "ci_high": 0.2216,
+            "ci_low": 0.0166,
+            "value": 0.1063
+          },
+          "ridge": {
+            "ci_high": 0.2449,
+            "ci_low": 0.0151,
+            "value": 0.1249
+          }
+        },
+        "weather_gain": {
+          "ci_high": 2.0087,
+          "ci_low": 0.4133,
+          "mae_reduction": 1.1851
+        }
+      },
+      "1": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.7283,
+              "fn": 27,
+              "fp": 20,
+              "precision": 0.759,
+              "recall": 0.7,
+              "tn": 139,
+              "tp": 63
+            },
+            "n_positive": 90,
+            "persistence": {
+              "f1": 0.6923,
+              "fn": 27,
+              "fp": 29,
+              "precision": 0.6848,
+              "recall": 0.7,
+              "tn": 130,
+              "tp": 63
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": 0.8056,
+              "fn": 11,
+              "fp": 3,
+              "precision": 0.9062,
+              "recall": 0.725,
+              "tn": 206,
+              "tp": 29
+            },
+            "n_positive": 40,
+            "persistence": {
+              "f1": 0.7848,
+              "fn": 9,
+              "fp": 8,
+              "precision": 0.7949,
+              "recall": 0.775,
+              "tn": 201,
+              "tp": 31
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.5984,
+            "within_one": 0.9839
+          },
+          "persistence": {
+            "exact": 0.5382,
+            "within_one": 0.9518
+          }
+        },
+        "first_target": "2026-02-22",
+        "interval": {
+          "coverage_calibrated": 0.743,
+          "coverage_raw": 0.5502,
+          "nominal": 0.8,
+          "width_calibrated": 40.4647,
+          "width_raw": 29.3771
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": 4.3543,
+            "mae": 19.9406,
+            "rmse": 31.4434
+          },
+          "gbm": {
+            "bias": 0.6834,
+            "mae": 16.0163,
+            "rmse": 24.34
+          },
+          "gbm_noweather": {
+            "bias": 3.7643,
+            "mae": 19.055,
+            "rmse": 27.6417
+          },
+          "persistence": {
+            "bias": 0.55,
+            "mae": 17.0316,
+            "rmse": 25.9681
+          },
+          "ridge": {
+            "bias": -1.2202,
+            "mae": 14.171,
+            "rmse": 21.7365
+          }
+        },
+        "n": 249,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": 0.1328,
+            "ci_low": -0.4347,
+            "value": -0.1708
+          },
+          "gbm": {
+            "ci_high": 0.242,
+            "ci_low": -0.0884,
+            "value": 0.0596
+          },
+          "gbm_noweather": {
+            "ci_high": 0.0735,
+            "ci_low": -0.275,
+            "value": -0.1188
+          },
+          "ridge": {
+            "ci_high": 0.3021,
+            "ci_low": 0.0608,
+            "value": 0.168
+          }
+        },
+        "weather_gain": {
+          "ci_high": 4.4969,
+          "ci_low": 1.7737,
+          "mae_reduction": 3.0387
+        }
+      },
+      "2": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.6857,
+              "fn": 30,
+              "fp": 25,
+              "precision": 0.7059,
+              "recall": 0.6667,
+              "tn": 130,
+              "tp": 60
+            },
+            "n_positive": 90,
+            "persistence": {
+              "f1": 0.6851,
+              "fn": 28,
+              "fp": 29,
+              "precision": 0.6813,
+              "recall": 0.6889,
+              "tn": 126,
+              "tp": 62
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": 0.7353,
+              "fn": 13,
+              "fp": 5,
+              "precision": 0.8333,
+              "recall": 0.6579,
+              "tn": 202,
+              "tp": 25
+            },
+            "n_positive": 38,
+            "persistence": {
+              "f1": 0.7105,
+              "fn": 11,
+              "fp": 11,
+              "precision": 0.7105,
+              "recall": 0.7105,
+              "tn": 196,
+              "tp": 27
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.5224,
+            "within_one": 0.9837
+          },
+          "persistence": {
+            "exact": 0.4898,
+            "within_one": 0.9429
+          }
+        },
+        "first_target": "2026-02-23",
+        "interval": {
+          "coverage_calibrated": 0.751,
+          "coverage_raw": 0.5551,
+          "nominal": 0.8,
+          "width_calibrated": 48.0786,
+          "width_raw": 30.8572
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": 4.6331,
+            "mae": 19.513,
+            "rmse": 30.3996
+          },
+          "gbm": {
+            "bias": 0.6158,
+            "mae": 16.8946,
+            "rmse": 25.8226
+          },
+          "gbm_noweather": {
+            "bias": 3.4547,
+            "mae": 19.7451,
+            "rmse": 30.1553
+          },
+          "persistence": {
+            "bias": 0.7287,
+            "mae": 19.076,
+            "rmse": 28.0744
+          },
+          "ridge": {
+            "bias": -1.5353,
+            "mae": 14.7359,
+            "rmse": 24.4195
+          }
+        },
+        "n": 245,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": 0.2238,
+            "ci_low": -0.2339,
+            "value": -0.0229
+          },
+          "gbm": {
+            "ci_high": 0.277,
+            "ci_low": -0.0037,
+            "value": 0.1144
+          },
+          "gbm_noweather": {
+            "ci_high": 0.1688,
+            "ci_low": -0.2084,
+            "value": -0.0351
+          },
+          "ridge": {
+            "ci_high": 0.3666,
+            "ci_low": 0.1016,
+            "value": 0.2275
+          }
+        },
+        "weather_gain": {
+          "ci_high": 5.5333,
+          "ci_low": 0.8046,
+          "mae_reduction": 2.8506
+        }
+      }
+    },
+    "kolkata": {
+      "0": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.7826,
+              "fn": 5,
+              "fp": 5,
+              "precision": 0.7826,
+              "recall": 0.7826,
+              "tn": 225,
+              "tp": 18
+            },
+            "n_positive": 23,
+            "persistence": {
+              "f1": 0.75,
+              "fn": 5,
+              "fp": 7,
+              "precision": 0.72,
+              "recall": 0.7826,
+              "tn": 223,
+              "tp": 18
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": 0.0,
+              "fn": 2,
+              "fp": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "tn": 250,
+              "tp": 0
+            },
+            "n_positive": 2,
+            "persistence": {
+              "f1": 0.0,
+              "fn": 2,
+              "fp": 2,
+              "precision": 0.0,
+              "recall": 0.0,
+              "tn": 249,
+              "tp": 0
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.7984,
+            "within_one": 1.0
+          },
+          "persistence": {
+            "exact": 0.7747,
+            "within_one": 0.996
+          }
+        },
+        "first_target": "2026-02-21",
+        "interval": {
+          "coverage_calibrated": 0.7589,
+          "coverage_raw": 0.5692,
+          "nominal": 0.8,
+          "width_calibrated": 15.8779,
+          "width_raw": 11.1472
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": 2.5352,
+            "mae": 11.4451,
+            "rmse": 17.2588
+          },
+          "gbm": {
+            "bias": -0.094,
+            "mae": 5.1829,
+            "rmse": 7.4083
+          },
+          "gbm_noweather": {
+            "bias": 0.0716,
+            "mae": 5.9126,
+            "rmse": 8.6628
+          },
+          "persistence": {
+            "bias": 0.0675,
+            "mae": 6.1581,
+            "rmse": 8.5518
+          },
+          "ridge": {
+            "bias": -0.6909,
+            "mae": 5.9922,
+            "rmse": 8.0768
+          }
+        },
+        "n": 253,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": -0.462,
+            "ci_low": -1.2591,
+            "value": -0.8585
+          },
+          "gbm": {
+            "ci_high": 0.2779,
+            "ci_low": -0.0153,
+            "value": 0.1584
+          },
+          "gbm_noweather": {
+            "ci_high": 0.1534,
+            "ci_low": -0.1063,
+            "value": 0.0399
+          },
+          "ridge": {
+            "ci_high": 0.1463,
+            "ci_low": -0.1512,
+            "value": 0.0269
+          }
+        },
+        "weather_gain": {
+          "ci_high": 1.1992,
+          "ci_low": 0.1812,
+          "mae_reduction": 0.7297
+        }
+      },
+      "1": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.6667,
+              "fn": 6,
+              "fp": 9,
+              "precision": 0.625,
+              "recall": 0.7143,
+              "tn": 217,
+              "tp": 15
+            },
+            "n_positive": 21,
+            "persistence": {
+              "f1": 0.4545,
+              "fn": 11,
+              "fp": 13,
+              "precision": 0.4348,
+              "recall": 0.4762,
+              "tn": 213,
+              "tp": 10
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": 0.0,
+              "fn": 2,
+              "fp": 0,
+              "precision": null,
+              "recall": 0.0,
+              "tn": 245,
+              "tp": 0
+            },
+            "n_positive": 2,
+            "persistence": {
+              "f1": 0.0,
+              "fn": 2,
+              "fp": 2,
+              "precision": 0.0,
+              "recall": 0.0,
+              "tn": 243,
+              "tp": 0
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.7126,
+            "within_one": 1.0
+          },
+          "persistence": {
+            "exact": 0.6518,
+            "within_one": 0.9919
+          }
+        },
+        "first_target": "2026-02-22",
+        "interval": {
+          "coverage_calibrated": 0.7733,
+          "coverage_raw": 0.5304,
+          "nominal": 0.8,
+          "width_calibrated": 22.461,
+          "width_raw": 14.5473
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": 2.5716,
+            "mae": 11.2916,
+            "rmse": 17.0776
+          },
+          "gbm": {
+            "bias": 1.1014,
+            "mae": 7.1704,
+            "rmse": 9.713
+          },
+          "gbm_noweather": {
+            "bias": 1.3017,
+            "mae": 9.3238,
+            "rmse": 13.1832
+          },
+          "persistence": {
+            "bias": 0.2036,
+            "mae": 9.2416,
+            "rmse": 12.8554
+          },
+          "ridge": {
+            "bias": -0.0658,
+            "mae": 7.1708,
+            "rmse": 9.5004
+          }
+        },
+        "n": 247,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": 0.0102,
+            "ci_low": -0.4741,
+            "value": -0.2218
+          },
+          "gbm": {
+            "ci_high": 0.3056,
+            "ci_low": 0.0838,
+            "value": 0.2241
+          },
+          "gbm_noweather": {
+            "ci_high": 0.0791,
+            "ci_low": -0.1424,
+            "value": -0.0089
+          },
+          "ridge": {
+            "ci_high": 0.3117,
+            "ci_low": 0.0864,
+            "value": 0.2241
+          }
+        },
+        "weather_gain": {
+          "ci_high": 3.1645,
+          "ci_low": 1.1469,
+          "mae_reduction": 2.1535
+        }
+      },
+      "2": {
+        "alerts": {
+          "60": {
+            "gbm": {
+              "f1": 0.5405,
+              "fn": 10,
+              "fp": 7,
+              "precision": 0.5882,
+              "recall": 0.5,
+              "tn": 216,
+              "tp": 10
+            },
+            "n_positive": 20,
+            "persistence": {
+              "f1": 0.3256,
+              "fn": 13,
+              "fp": 16,
+              "precision": 0.3043,
+              "recall": 0.35,
+              "tn": 207,
+              "tp": 7
+            }
+          },
+          "90": {
+            "gbm": {
+              "f1": 0.0,
+              "fn": 2,
+              "fp": 0,
+              "precision": null,
+              "recall": 0.0,
+              "tn": 241,
+              "tp": 0
+            },
+            "n_positive": 2,
+            "persistence": {
+              "f1": 0.0,
+              "fn": 2,
+              "fp": 2,
+              "precision": 0.0,
+              "recall": 0.0,
+              "tn": 239,
+              "tp": 0
+            }
+          }
+        },
+        "bands": {
+          "gbm": {
+            "exact": 0.6708,
+            "within_one": 1.0
+          },
+          "persistence": {
+            "exact": 0.6008,
+            "within_one": 0.9835
+          }
+        },
+        "first_target": "2026-02-23",
+        "interval": {
+          "coverage_calibrated": 0.7654,
+          "coverage_raw": 0.4815,
+          "nominal": 0.8,
+          "width_calibrated": 26.7996,
+          "width_raw": 14.5534
+        },
+        "last_target": "2026-11-27",
+        "models": {
+          "climatology": {
+            "bias": 2.7627,
+            "mae": 11.136,
+            "rmse": 16.9914
+          },
+          "gbm": {
+            "bias": 1.218,
+            "mae": 7.9372,
+            "rmse": 10.5409
+          },
+          "gbm_noweather": {
+            "bias": 2.4882,
+            "mae": 11.0149,
+            "rmse": 16.5908
+          },
+          "persistence": {
+            "bias": 0.3461,
+            "mae": 11.24,
+            "rmse": 15.702
+          },
+          "ridge": {
+            "bias": 0.5237,
+            "mae": 7.6047,
+            "rmse": 9.8488
+          }
+        },
+        "n": 243,
+        "skill_vs_persistence": {
+          "climatology": {
+            "ci_high": 0.1793,
+            "ci_low": -0.2006,
+            "value": 0.0093
+          },
+          "gbm": {
+            "ci_high": 0.382,
+            "ci_low": 0.13,
+            "value": 0.2938
+          },
+          "gbm_noweather": {
+            "ci_high": 0.1527,
+            "ci_low": -0.1658,
+            "value": 0.02
+          },
+          "ridge": {
+            "ci_high": 0.3874,
+            "ci_low": 0.1944,
+            "value": 0.3234
+          }
+        },
+        "weather_gain": {
+          "ci_high": 5.155,
+          "ci_low": 1.0624,
+          "mae_reduction": 3.0777
+        }
+      }
+    }
+  },
+  "generated_at": "2026-11-28 13:50",
+  "settings": {
+    "alert_thresholds": [
+      60,
+      90
+    ],
+    "calibration_window": 180,
+    "history_start": "2024-01-01",
+    "interval_alpha": 0.2,
+    "leads": [
+      0,
+      1,
+      2
+    ],
+    "min_train_days": 365,
+    "quantiles": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "refit_every_days": 30
+  }
+}

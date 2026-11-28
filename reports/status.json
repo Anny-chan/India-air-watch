@@ -1,0 +1,171 @@
+{
+  "checks": [
+    {
+      "level": "ok",
+      "message": "the newest complete day is 2026-11-27 (1 days ago)",
+      "name": "data_freshness",
+      "scope": "kolkata"
+    },
+    {
+      "level": "ok",
+      "message": "10 sensors reported in the last 3 days",
+      "name": "stations",
+      "scope": "kolkata"
+    },
+    {
+      "level": "ok",
+      "message": "99% of the last 7 days' hours have a city value",
+      "name": "coverage",
+      "scope": "kolkata"
+    },
+    {
+      "level": "ok",
+      "message": "archived weather forecasts reach 2026-11-28",
+      "name": "weather_archive",
+      "scope": "kolkata"
+    },
+    {
+      "level": "ok",
+      "message": "1511 new hourly readings from 11 sensors",
+      "name": "download",
+      "scope": "kolkata"
+    },
+    {
+      "level": "ok",
+      "message": "3 forecasts issued for 2026-11-28",
+      "name": "forecast",
+      "scope": "kolkata"
+    },
+    {
+      "level": "ok",
+      "message": "the newest complete day is 2026-11-27 (1 days ago)",
+      "name": "data_freshness",
+      "scope": "delhi"
+    },
+    {
+      "level": "ok",
+      "message": "49 sensors reported in the last 3 days",
+      "name": "stations",
+      "scope": "delhi"
+    },
+    {
+      "level": "ok",
+      "message": "99% of the last 7 days' hours have a city value",
+      "name": "coverage",
+      "scope": "delhi"
+    },
+    {
+      "level": "ok",
+      "message": "archived weather forecasts reach 2026-11-28",
+      "name": "weather_archive",
+      "scope": "delhi"
+    },
+    {
+      "level": "ok",
+      "message": "7693 new hourly readings from 49 sensors",
+      "name": "download",
+      "scope": "delhi"
+    },
+    {
+      "level": "ok",
+      "message": "3 forecasts issued for 2026-11-28",
+      "name": "forecast",
+      "scope": "delhi"
+    },
+    {
+      "level": "ok",
+      "message": "the newest complete day is 2026-11-27 (1 days ago)",
+      "name": "data_freshness",
+      "scope": "bengaluru"
+    },
+    {
+      "level": "ok",
+      "message": "9 sensors reported in the last 3 days",
+      "name": "stations",
+      "scope": "bengaluru"
+    },
+    {
+      "level": "ok",
+      "message": "99% of the last 7 days' hours have a city value",
+      "name": "coverage",
+      "scope": "bengaluru"
+    },
+    {
+      "level": "ok",
+      "message": "archived weather forecasts reach 2026-11-28",
+      "name": "weather_archive",
+      "scope": "bengaluru"
+    },
+    {
+      "level": "ok",
+      "message": "1029 new hourly readings from 10 sensors",
+      "name": "download",
+      "scope": "bengaluru"
+    },
+    {
+      "level": "ok",
+      "message": "3 forecasts issued for 2026-11-28",
+      "name": "forecast",
+      "scope": "bengaluru"
+    },
+    {
+      "level": "ok",
+      "message": "the backtest was last run on 2026-11-28",
+      "name": "backtest",
+      "scope": "all"
+    }
+  ],
+  "cities": {
+    "bengaluru": {
+      "age_days": 1,
+      "coverage_7d": 0.988,
+      "forecasts_today": 3,
+      "last_day": "2026-11-27",
+      "qc": {
+        "flatline": 1843,
+        "not_positive": 749,
+        "readings": 109836,
+        "too_high": 1
+      },
+      "sensors": 10,
+      "sensors_recent": 9,
+      "sensors_typical": 8.0,
+      "weather_last_day": "2026-11-28"
+    },
+    "delhi": {
+      "age_days": 1,
+      "coverage_7d": 0.988,
+      "forecasts_today": 3,
+      "last_day": "2026-11-27",
+      "qc": {
+        "flatline": 672,
+        "not_positive": 3301,
+        "readings": 660402,
+        "too_high": 5
+      },
+      "sensors": 49,
+      "sensors_recent": 49,
+      "sensors_typical": 49.0,
+      "weather_last_day": "2026-11-28"
+    },
+    "kolkata": {
+      "age_days": 1,
+      "coverage_7d": 0.988,
+      "forecasts_today": 3,
+      "last_day": "2026-11-27",
+      "qc": {
+        "flatline": 892,
+        "not_positive": 631,
+        "readings": 146317,
+        "too_high": 0
+      },
+      "sensors": 11,
+      "sensors_recent": 10,
+      "sensors_typical": 10.0,
+      "weather_last_day": "2026-11-28"
+    }
+  },
+  "generated_at": "2026-11-28 13:50",
+  "issue_date": "2026-11-28",
+  "overall": "ok"
+}
