@@ -85,9 +85,11 @@ The reasoning behind each choice is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Results
 
+<!-- results:start -->
 Real accuracy numbers appear on the dashboard (section *How accurate is it?*) once the first
 backtest on real data has run. This README states none until then, because the point of the
 project is that every number can be traced to a recorded forecast and a measured value.
+<!-- results:end -->
 
 ## Run it yourself
 
@@ -105,6 +107,7 @@ pytest                           # the tests need no network and no keys
 pytest -m leakage -vv            # only the "no peeking" tests, listed by name (about 15 seconds)
 python scripts/make_demo.py      # no keys either: a made-up city, a labelled demo dashboard
                                  # in scratch/site_demo/index.html (about a minute)
+python scripts/readme_results.py # copy the backtest numbers into this README's Results section
 ```
 
 Other commands: `backtest`, `forecast`, `status`, `check-status`, `probe` (call every real endpoint
