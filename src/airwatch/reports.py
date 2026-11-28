@@ -91,3 +91,35 @@ def save_latest(store: Store, latest: dict[str, Any]) -> None:
 
 def load_latest(store: Store) -> dict[str, Any] | None:
     return read_json(store.reports / "latest.json")
+
+
+def replay_span(summary: dict[str, Any]) -> tuple[str, str] | None:
+    """The first and last day that any replay in the backtest summary tested, or None."""
+    entries = [
+        metrics
+        for leads in summary.get("cities", {}).values()
+        for metrics in leads.values()
+        if metrics.get("n")
+    ]
+    if not entries:
+        return None
+    return min(m["first_target"] for m in entries), max(m["last_target"] for m in entries)
+
+
+def replay_season_note(first: str, last: str) -> str:
+    """One sentence on whether the replayed days include the winter months.
+
+    A replay with no December or January in it says little about the winter smog, so the README
+    and the dashboard say so, in these words.
+    """
+    covered = {int(day.month) for day in pd.date_range(first, last, freq="D")}
+    missing = [name for month, name in ((12, "December"), (1, "January")) if month not in covered]
+    if not missing:
+        return (
+            "The replay includes December and January, when PM2.5 in north India is usually "
+            "highest."
+        )
+    return (
+        f"The replay has no days in {' or '.join(missing)}, when PM2.5 in north India is usually "
+        "highest, so these numbers say little about the winter smog."
+    )

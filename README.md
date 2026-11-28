@@ -8,6 +8,8 @@ morning, before the day's measured value exists, and then scored against what th
 **Dashboard:** <https://anny-chan.github.io/India-air-watch/> ·
 [forecast record](ledger/forecasts.csv) · [design decisions](docs/DECISIONS.md)
 
+![The dashboard on 28 November 2026, the day of the first live forecast: Kolkata and Delhi, today, tomorrow and the day after, each with the range the value should fall in on 4 days out of 5](docs/dashboard-forecast.png)
+
 ## What it does
 
 Every morning, a GitHub Actions workflow:
@@ -85,11 +87,71 @@ The reasoning behind each choice is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Results
 
+The first replay on real data, run on 28 November 2026. The model settings in
+[`config.yaml`](config.yaml) were written before any real data had been downloaded and were not
+changed after seeing these numbers (`git log -p config.yaml` shows it). The history is short (see
+the limitations), so the first 365 days are used only for training and the replay tests the months
+after that. Where an interval includes zero, nine months of data cannot tell the model apart from
+the simple guess.
+
+![How much smaller the model's typical miss is than yesterday's value repeated, with 95% intervals; a hollow dot means the interval includes zero](docs/dashboard-accuracy.png)
+
 <!-- results:start -->
-Real accuracy numbers appear on the dashboard (section *How accurate is it?*) once the first
-backtest on real data has run. This README states none until then, because the point of the
-project is that every number can be traced to a recorded forecast and a measured value.
+Replay of the past, 2026-02-21 to 2026-11-27. The model is retrained every 30 days on days that had finished, and the first 365 days of data are used for training only. Typical miss = mean absolute error in µg/m³ (smaller is better).
+
+- The boosted model's typical miss was smaller than yesterday's value repeated in 9 of 9 city and forecast-day combinations; its 95% interval was entirely above zero in 3 of them.
+- The linear model's typical miss was smaller than the boosted model's in 6 of 9.
+- The 80% ranges held on 74% to 79% of the days (the aim is 80%).
+- The weather forecast lowered the typical miss in 9 of 9, with a 95% interval entirely above zero in 9.
+- The replay has no days in December or January, when PM2.5 in north India is usually highest, so these numbers say little about the winter smog.
+
+**How big is the typical miss, and is it better than yesterday's value?**
+
+| City | Forecast for | Days tested | Boosted model | Yesterday repeated | Usual for the season | Linear model | Better than yesterday (95% interval) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kolkata | today | 253 | 5.2 | 6.2 | 11.4 | 6.0 | +16% (-2% to +28%) |
+| Kolkata | tomorrow | 247 | 7.2 | 9.2 | 11.3 | 7.2 | +22% (+8% to +31%) |
+| Kolkata | the day after | 243 | 7.9 | 11.2 | 11.1 | 7.6 | +29% (+13% to +38%) |
+| Delhi | today | 254 | 10.4 | 13.0 | 20.0 | 11.3 | +20% (+12% to +30%) |
+| Delhi | tomorrow | 249 | 16.0 | 17.0 | 19.9 | 14.2 | +6% (-9% to +24%) |
+| Delhi | the day after | 245 | 16.9 | 19.1 | 19.5 | 14.7 | +11% (0% to +28%) |
+| Bengaluru | today | 253 | 3.7 | 4.1 | 8.3 | 3.6 | +10% (-10% to +21%) |
+| Bengaluru | tomorrow | 247 | 5.4 | 5.9 | 8.3 | 4.8 | +9% (-19% to +23%) |
+| Bengaluru | the day after | 243 | 5.8 | 7.0 | 8.4 | 5.8 | +17% (-10% to +30%) |
+
+**Do the 80% ranges hold, and is the air-quality band right?**
+
+| City | Forecast for | 80% range held | Average width (µg/m³) | Band right (model) | Band right (yesterday repeated) | Band right or one off (model) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kolkata | today | 76% | 15.9 | 80% | 77% | 100% |
+| Kolkata | tomorrow | 77% | 22.5 | 71% | 65% | 100% |
+| Kolkata | the day after | 77% | 26.8 | 67% | 60% | 100% |
+| Delhi | today | 78% | 34.1 | 71% | 65% | 100% |
+| Delhi | tomorrow | 74% | 40.5 | 60% | 54% | 98% |
+| Delhi | the day after | 75% | 48.1 | 52% | 49% | 98% |
+| Bengaluru | today | 79% | 11.7 | 93% | 91% | 100% |
+| Bengaluru | tomorrow | 78% | 15.2 | 89% | 85% | 100% |
+| Bengaluru | the day after | 79% | 16.8 | 88% | 83% | 100% |
+
+**Does the weather forecast help?** (typical miss without it, with it, and the difference with a 95% interval; a positive difference means it helped)
+
+| City | Forecast for | Without weather | With weather | Difference |
+| --- | --- | --- | --- | --- |
+| Kolkata | today | 5.9 | 5.2 | +0.7 (+0.2 to +1.2) |
+| Kolkata | tomorrow | 9.3 | 7.2 | +2.2 (+1.1 to +3.2) |
+| Kolkata | the day after | 11.0 | 7.9 | +3.1 (+1.1 to +5.2) |
+| Delhi | today | 11.6 | 10.4 | +1.2 (+0.4 to +2.0) |
+| Delhi | tomorrow | 19.1 | 16.0 | +3.0 (+1.8 to +4.5) |
+| Delhi | the day after | 19.7 | 16.9 | +2.9 (+0.8 to +5.5) |
+| Bengaluru | today | 4.2 | 3.7 | +0.5 (+0.2 to +0.8) |
+| Bengaluru | tomorrow | 6.4 | 5.4 | +1.0 (+0.3 to +1.8) |
+| Bengaluru | the day after | 7.5 | 5.8 | +1.7 (+0.8 to +2.5) |
+
+Copied from `reports/backtest/summary.json` (written 2026-11-28 13:50 IST) by `scripts/readme_results.py`. Intervals come from a block bootstrap over runs of consecutive days.
 <!-- results:end -->
+
+The replay runs again every week and the dashboard shows the newest numbers. This table is a
+snapshot: run `python scripts/readme_results.py` and commit to refresh it.
 
 ## Run it yourself
 
@@ -163,8 +225,24 @@ tests/                                 offline tests with fake providers and a s
 
 ## Limitations
 
-- A handful of monitors stand in for a whole city, and a city mean is not what a person breathes on
-  their street.
+- **Short history, and no winter in the replay.** Most of the old PM2.5 sensors at the CPCB
+  stations stop in 2022 and the new ones start on 19 February 2025, so the city series begin
+  there. The first replay therefore tests on 21 February to 27 November 2026: monsoon, autumn
+  and Diwali, but no December or January, when PM2.5 in north India is highest. The numbers say
+  little about winter; the live forecast record will.
+- **A linear model is a strong rival.** In the first replay it had the smaller typical miss in 6
+  of the 9 city and forecast-day combinations (the table above has the details). The boosted model
+  is kept because the 80% ranges are built from its quantiles, and because winter may need what a
+  linear model cannot do. That is a hypothesis, which the winter data will test.
+- **The 80% ranges were a little too narrow** in the first replay (they held on 74% to 79% of the
+  days). The calibration only looks back 180 days.
+- **A city number is an average over many monitors, some outside the city.** Monitors within 20 km
+  of the centre are used, and within 25 km for Delhi, which brings in 11 of Delhi's 49 monitors
+  from Noida, Ghaziabad, Gurugram and Faridabad, and three of Kolkata's from Howrah. A city mean
+  is not what a person breathes on their street.
+- **The source feed has gaps.** About 8% of the days in each city's history have no usable value,
+  and they are the same runs of days in all three cities (for example 11 to 20 January 2026), so
+  they come from the data feed, not from single monitors.
 - The weather forecast used live is a little fresher than the archived forecasts the model learned
   from. This should make live forecasts slightly better, not worse, and the live record shows
   whether it does.
@@ -172,7 +250,8 @@ tests/                                 offline tests with fake providers and a s
   `config.yaml` must be kept up to date by hand.
 - If the newest complete day of readings is more than three days old, a city's forecasts stop
   instead of being issued from stale data.
-- The Bengali and Hindi advice comes from templates or a language model and can contain mistakes.
+- The Bengali and Hindi advice comes from templates or a language model, has not yet been
+  proofread by a native speaker, and can contain mistakes.
 - This is a learning project, not official guidance. For health decisions use the CPCB and IMD.
 
 ## Built with AI assistance

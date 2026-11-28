@@ -32,6 +32,8 @@ from .reports import (
     load_backtest_summary,
     load_latest,
     load_status,
+    replay_season_note,
+    replay_span,
 )
 from .store import Store, atomic_write_text
 from .timeutil import HOUR_FORMAT, as_ns
@@ -105,6 +107,7 @@ def build_data(
     status = load_status(store) or {}
     summary = load_backtest_summary(store) or {}
     backtest = load_backtest_predictions(store)
+    span = replay_span(summary)
     forecasts = ledger.load_forecasts(store)
     outcomes = ledger.load_outcomes(store)
     scored = ledger.scored(store)
@@ -151,6 +154,9 @@ def build_data(
                 "generated_at": summary.get("generated_at"),
                 "settings": summary.get("settings", {}),
                 "cities": summary.get("cities", {}),
+                "first_day": span[0] if span else None,
+                "last_day": span[1] if span else None,
+                "season_note": replay_season_note(*span) if span else None,
             },
             "live": ledger.scorecard(scored, cfg),
             "status": {

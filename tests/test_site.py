@@ -5,6 +5,7 @@ import subprocess
 from importlib import resources
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
 from airwatch.pipeline import run_daily
@@ -58,6 +59,21 @@ def test_the_data_holds_what_the_page_needs(week):
     assert [d["date"] for d in kolkata["days"]] == ["2026-03-13", "2026-03-14", "2026-03-15"]
     assert set(kolkata["advisories"]) == {"en", "bn", "hi"} and kolkata["name_bn"] == "কলকাতা"
     assert data["status"]["overall"] in {"ok", "warn"} and data["status"]["checks"]
+
+
+def test_the_data_says_which_days_the_replay_covers_and_whether_it_has_a_winter(week):
+    backtest = build_data(CFG, week.store, week.now)["backtest"]
+    summary = week.store.reports / "backtest" / "summary.json"
+    cities = json.loads(summary.read_text())["cities"]
+    firsts = [m["first_target"] for leads in cities.values() for m in leads.values() if m["n"]]
+    lasts = [m["last_target"] for leads in cities.values() for m in leads.values() if m["n"]]
+    assert backtest["first_day"] == min(firsts) and backtest["last_day"] == max(lasts)
+    assert backtest["season_note"].startswith("The replay ")
+
+
+def test_without_a_replay_the_page_gets_no_period_and_no_note(tmp_path):
+    empty = build_data(CFG, Store(tmp_path), pd.Timestamp("2026-03-13 09:15"))["backtest"]
+    assert empty["first_day"] is None and empty["season_note"] is None
 
 
 def test_the_recent_series_joins_the_replay_and_the_live_forecasts(week):

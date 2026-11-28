@@ -15,9 +15,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))  # so that the script also runs from a plain checkout
+
+from airwatch.reports import replay_season_note  # noqa: E402
+
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 LEAD_NAMES = {0: "today", 1: "tomorrow", 2: "the day after"}
 
@@ -53,28 +55,6 @@ def _table(header: list[str], rows: list[list[str]]) -> list[str]:
     return lines + ["| " + " | ".join(row) + " |" for row in rows]
 
 
-def _months(first: str, last: str) -> list[int]:
-    """The calendar months (1-12) that the days first..last touch."""
-    days = pd.date_range(first, last, freq="D")
-    return sorted({int(day.month) for day in days})
-
-
-def _season_sentence(first: str, last: str) -> str:
-    covered = _months(first, last)
-    names = {12: "December", 1: "January"}
-    missing = [names[m] for m in (12, 1) if m not in covered]
-    span = f"{pd.Timestamp(first):%B} to {pd.Timestamp(last):%B}"
-    if not missing:
-        return (
-            f"The replay runs from {span} and includes December and January, when PM2.5 in "
-            "north India is usually highest."
-        )
-    return (
-        f"The replay runs from {span}. It has no days in {' or '.join(missing)}, when PM2.5 in "
-        "north India is usually highest, so these numbers say little about the winter smog."
-    )
-
-
 def _reading(found: list[tuple[str, int, dict[str, Any]]]) -> list[str]:
     """Sentences computed from the numbers themselves, so they cannot disagree with the tables."""
     total = len(found)
@@ -96,7 +76,7 @@ def _reading(found: list[tuple[str, int, dict[str, Any]]]) -> list[str]:
         "(the aim is 80%).",
         f"- The weather forecast lowered the typical miss in {helped} of {total}, with a 95% "
         f"interval entirely above zero in {sure_weather}.",
-        f"- {_season_sentence(first, last)}",
+        f"- {replay_season_note(first, last)}",
     ]
 
 

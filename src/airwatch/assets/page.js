@@ -80,6 +80,7 @@
     const t = new Date(ms);
     return `${t.getUTCDate()} ${MONTH[t.getUTCMonth()]}`;
   };
+  const longDay = (iso) => `${shortDay(parseDay(iso))} ${iso.slice(0, 4)}`;
   // "2026-11-27 09:12" is Indian Standard Time.
   const stamp = (text) => `${dayLabel(text.slice(0, 10))}, ${text.slice(11, 16)} IST`;
   const stampAgeHours = (text) => (Date.now() - new Date(`${text.replace(' ', 'T')}:00+05:30`).getTime()) / 3600000;
@@ -745,6 +746,9 @@
           'Replay of the past, in numbers',
           true,
           note('The typical miss is the average gap between forecast and measured value, in µg/m³; lower is better.'),
+          D.backtest.season_note
+            ? note(`Tested from ${longDay(D.backtest.first_day)} to ${longDay(D.backtest.last_day)}. ${D.backtest.season_note}`)
+            : null,
           table('Typical miss of each method in the replay of the past', [...LABELS, ['Days tested'], ...err('Model', 'Yesterday repeated', 'Usual for the season', 'Linear model')], missBack),
           note('Better than yesterday is how much smaller the model\'s typical miss is than that of repeating yesterday\'s value. Band right or one off is how often the air quality band was right or one band away. The last column is how much the weather forecast reduces the typical miss.'),
           table(

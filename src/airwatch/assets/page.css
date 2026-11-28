@@ -226,7 +226,7 @@ h4 { margin: 1.25rem 0 0.125rem; font-size: 0.9375rem; font-weight: 700; }
 
 /* -- how accurate ----------------------------------------------------------------------------- */
 
-.skill .sk-ticks, .skillrow { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 7.25rem; column-gap: 0.5rem; align-items: center; }
+.skill .sk-ticks, .skillrow { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 9rem; column-gap: 0.5rem; align-items: center; }
 .skill .sk-ticks .scale { grid-column: 2; }
 .skillrow { min-height: 2rem; border-radius: 0.375rem; }
 .sk-label { font-size: 0.875rem; }

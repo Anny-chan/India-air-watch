@@ -85,15 +85,7 @@ def test_the_sentences_under_the_heading_are_counted_from_the_numbers(tmp_path):
     assert f"lowered the typical miss in {helped} of {total}" in block
     low, high = round(min(held) * 100), round(max(held) * 100)
     assert f"held on {low}% to {high}% of the days" in block
-
-
-def test_the_season_sentence_says_which_winter_months_the_replay_lacks():
-    said = readme_results._season_sentence
-    assert "February to November" in said("2026-02-21", "2026-11-27")
-    assert "no days in December or January" in said("2026-02-21", "2026-11-27")
-    assert "no days in December" in said("2025-01-01", "2025-04-30")
-    assert "no days in January" in said("2025-11-01", "2025-12-31")
-    assert "includes December and January" in said("2025-11-01", "2026-03-31")
+    assert "The replay has no days in December, when PM2.5" in block  # the test data: Jan to Apr
 
 
 def test_cities_come_in_the_order_of_the_configuration_and_zero_has_no_sign():
