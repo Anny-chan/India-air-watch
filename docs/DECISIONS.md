@@ -182,11 +182,11 @@ what the documentation suggests, and each changed the code:
   stopped years earlier. The probe now asks every PM2.5 sensor for its own first and last reading
   (the *census* table in its summary), and the pipeline's station lookup does the same
   (`OpenAQ.discover(city, active_since=...)`).
-- **Old and new sensors sit side by side.** Every CPCB station has an old PM2.5 sensor that ends on
-  31 October 2022 and a new one that starts on 19 February 2025; nothing is published in between.
-  Of the PM2.5 sensors listed around each city, 10 of 24 (Kolkata), 49 of 120 (Delhi) and 10 of 21
-  (Bengaluru) are alive. Without the sensor-level dates, the first history download would have
-  spent about two thirds of its requests asking dead sensors for years of nothing.
+- **Old and new sensors sit side by side.** Most CPCB stations have an old PM2.5 sensor that stops
+  in 2022 (mostly on 31 October) and a new one that starts on 19 February 2025; nothing is
+  published in between. Of the PM2.5 sensors listed around each city, 10 of 24 (Kolkata), 49 of
+  120 (Delhi) and 10 of 21 (Bengaluru) are alive. Without the sensor-level dates, the first
+  history download would have spent most of its requests asking dead sensors for years of nothing.
 - **So the city series starts on 19 February 2025.** Before that date a city has at most one
   reporting monitor (a US consulate monitor in Kolkata, the US embassy monitor in Delhi), which is
   fewer than the minimum number of stations an hour needs (`min_stations`). The usable history is

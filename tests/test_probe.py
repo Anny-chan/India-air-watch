@@ -95,6 +95,7 @@ def test_every_step_runs_through_the_projects_own_clients_and_is_recorded(tmp_pa
         "openaq_long_window",
         "meteo_previous_runs",
         "meteo_previous_runs_past_days",
+        "meteo_chunk_timing",
         "meteo_archive_depth",
         "meteo_forecast",
         "cams_history",
@@ -139,6 +140,27 @@ def test_the_probe_also_runs_the_stations_lookup_exactly_as_the_pipeline_does(tm
     table = [k for k in report["tables"] if k.startswith("Stations the pipeline will use")]
     assert table and "2025-" not in "".join(report["tables"][table[0]])  # fake sensors start 2024
     assert "2024-03-01" in "".join(report["tables"][table[0]])
+
+
+def test_the_weather_archive_is_timed_for_windows_of_different_length(tmp_path):
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
+    timing = report["steps"]["meteo_chunk_timing"]["window_days"]
+    assert list(timing) == ["7", "30", "60", "120"]
+    assert timing["120"]["rows"] == 120 * 24 and timing["7"]["rows"] == 7 * 24
+    assert all("seconds" in v and "error" not in v for v in timing.values())
+
+
+def test_the_timing_stops_at_the_first_window_that_fails(tmp_path):
+    def slow(url, params):
+        if "previous-runs" in url and "start_date" in params:
+            first, last = pd.Timestamp(params["start_date"]), pd.Timestamp(params["end_date"])
+            if (last - first).days + 1 >= 60:
+                return FakeResponse(400, {"error": True, "reason": "too much"}, text="too much")
+        return serve(url, params)
+
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(slow))
+    timing = report["steps"]["meteo_chunk_timing"]["window_days"]
+    assert list(timing) == ["7", "30", "60"] and "400" in timing["60"]["error"]
 
 
 def test_the_hours_are_also_asked_for_in_other_ways_to_find_what_works(tmp_path):

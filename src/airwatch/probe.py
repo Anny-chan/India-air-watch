@@ -13,6 +13,7 @@ Request headers (which hold the API key) are never recorded.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import logging
 import time
@@ -27,6 +28,8 @@ import requests
 
 from .clients import make_meteo, make_openaq
 from .config import Config
+from .http import HttpClient
+from .openmeteo import OpenMeteo
 from .store import atomic_write_text
 from .timeutil import HOUR_FORMAT, day, ist_to_utc_text
 
@@ -329,6 +332,34 @@ def run_probe(
         hourly = payload.get("hourly", {}) if isinstance(payload, dict) else {}
         return {"columns": sorted(hourly), "rows": len(hourly.get("time", []))}
 
+    def chunk_timing() -> dict[str, Any]:
+        """How long does the archive of past forecasts take for windows of different length? The
+        first history download timed out (30 s) on 120-day windows, so this measures instead of
+        guessing. One try each, no retries, and it stops at the first window that fails."""
+        patient = OpenMeteo(
+            HttpClient(name="open-meteo-timing", session=recorder, timeout=150.0, retries=0),
+            dataclasses.replace(cfg.weather, chunk_days=400),
+        )
+        end = pd.Timestamp("2025-12-31")
+        result: dict[str, Any] = {}
+        for days in (7, 30, 60, 120):
+            started = time.monotonic()
+            try:
+                frame = patient.previous_runs(
+                    city.lat, city.lon, end - pd.Timedelta(days=days - 1), end
+                )
+                result[str(days)] = {
+                    "seconds": round(time.monotonic() - started, 1),
+                    "rows": int(len(frame)),
+                }
+            except Exception as error:  # a timeout is the very thing being looked for
+                result[str(days)] = {
+                    "seconds": round(time.monotonic() - started, 1),
+                    "error": f"{type(error).__name__}: {error}"[:200],
+                }
+                break
+        return {"window_days": result}
+
     def archive_depth() -> dict[str, Any]:
         """How far back is the weather archive really filled? Ask for three days at the start of
         every month and report, for forecasts made 1, 2 and 3 days ahead, the share missing."""
@@ -360,6 +391,7 @@ def run_probe(
     step("openaq_long_window", long_window)
     step("meteo_previous_runs", previous_runs)
     step("meteo_previous_runs_past_days", previous_runs_past_days)
+    step("meteo_chunk_timing", chunk_timing)
     step("meteo_archive_depth", archive_depth)
     step("meteo_forecast", forecast)
     step("cams_history", cams_history)
