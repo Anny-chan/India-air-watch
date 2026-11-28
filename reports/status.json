@@ -26,7 +26,7 @@
     },
     {
       "level": "ok",
-      "message": "1511 new hourly readings from 11 sensors",
+      "message": "1507 new hourly readings from 11 sensors",
       "name": "download",
       "scope": "kolkata"
     },
@@ -62,7 +62,7 @@
     },
     {
       "level": "ok",
-      "message": "7693 new hourly readings from 49 sensors",
+      "message": "7690 new hourly readings from 49 sensors",
       "name": "download",
       "scope": "delhi"
     },
@@ -98,7 +98,7 @@
     },
     {
       "level": "ok",
-      "message": "1029 new hourly readings from 10 sensors",
+      "message": "1027 new hourly readings from 10 sensors",
       "name": "download",
       "scope": "bengaluru"
     },
@@ -124,7 +124,7 @@
       "qc": {
         "flatline": 1843,
         "not_positive": 749,
-        "readings": 109836,
+        "readings": 109842,
         "too_high": 1
       },
       "sensors": 10,
@@ -140,7 +140,7 @@
       "qc": {
         "flatline": 672,
         "not_positive": 3301,
-        "readings": 660402,
+        "readings": 660448,
         "too_high": 5
       },
       "sensors": 49,
@@ -156,7 +156,7 @@
       "qc": {
         "flatline": 892,
         "not_positive": 631,
-        "readings": 146317,
+        "readings": 146322,
         "too_high": 0
       },
       "sensors": 11,
@@ -165,7 +165,7 @@
       "weather_last_day": "2026-11-28"
     }
   },
-  "generated_at": "2026-11-28 14:12",
+  "generated_at": "2026-11-28 17:48",
   "issue_date": "2026-11-28",
   "overall": "ok"
 }
