@@ -141,8 +141,10 @@ mistakes; the page says so.
 
 ## 9. Operations
 
-- **Schedule.** One GitHub Actions run a day, at about 09:10 IST, after the morning's readings are
-  in. Forecasts are refused before 06:00 IST.
+- **Schedule.** One GitHub Actions run a day, scheduled for 09:10 IST, after the morning's readings
+  are in. Forecasts are refused before 06:00 IST. GitHub starts scheduled runs when it has room, and
+  the first one (28 November) started at 17:47 IST, so the time a forecast was really saved is in
+  `issued_at` and the dashboard shows that, not the time of the latest run.
 - **Failure isolation.** One city or one provider failing is recorded and the rest carries on. A
   refused API key is reported once, not once per city.
 - **Health.** Each run writes `reports/status.json` (data freshness, sensors reporting compared with
@@ -270,4 +272,6 @@ The first live forecasts were saved on the afternoon of 28 November 2026 (13:50 
 input of a forecast comes from days before the issue day (`features.pm_features`), so the later
 hour gave the model none of that day's readings. The weather forecast is the latest one available
 when the run starts, so for this run it was an afternoon forecast, which is the difference the
-README lists under weather freshness. From the next day the schedule issues the forecasts.
+README lists under weather freshness. The first scheduled run, which GitHub started at 17:47 IST
+the same day, found all nine forecasts already saved and added none, as designed. From then on the
+schedule issues the forecasts, at whatever time GitHub starts the run.

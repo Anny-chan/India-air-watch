@@ -256,6 +256,10 @@ def build_latest(
     issue_date = day(now)
     forecasts = ledger.load_forecasts(store)
     advisories = ledger.load_advisories(store)
+    # When the newest of today's forecasts was saved. Running the day again later moves
+    # "generated_at" but not this: the ledger keeps the first forecast, and so does this time.
+    saved = forecasts.loc[forecasts["issue_date"] == issue_date, "issued_at"]
+    issued_at = saved.max() if len(saved) else pd.NaT
     cities: dict[str, Any] = {}
     for city in cfg.cities:
         mine = forecasts[
@@ -295,6 +299,7 @@ def build_latest(
         }
     return {
         "generated_at": as_ns(pd.Timestamp(now)).strftime(HOUR_FORMAT),
+        "issued_at": None if pd.isna(issued_at) else issued_at.strftime(HOUR_FORMAT),
         "issue_date": issue_date.strftime("%Y-%m-%d"),
         "cities": cities,
     }

@@ -1,8 +1,8 @@
 name: Daily forecast
 
-# Every morning: download the new readings, score yesterday's forecasts, issue today's, save it all
-# in the repository, and publish the dashboard. Forecasts are saved before the day they describe,
-# and the commit history shows when.
+# Once a day: download the new readings, score the forecasts whose day is over, issue today's, save
+# it all in the repository, and publish the dashboard. Forecasts are saved before the day's measured
+# value exists, and the commit history and the ledger's issued_at show when.
 
 on:
   schedule:

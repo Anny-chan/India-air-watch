@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>India Air Watch</title>
-<meta name="description" content="Air quality (PM2.5) forecasts for Kolkata, Delhi and Bengaluru, written down each morning and checked against what the monitors measured.">
+<meta name="description" content="Air quality (PM2.5) forecasts for Kolkata, Delhi and Bengaluru, written down each day and checked against what the monitors measured.">
 <style>/*STYLE*/</style>
 </head>
 <body>
@@ -16,7 +16,7 @@
     <h1>India Air Watch</h1>
     <div class="seg" id="langs" role="group" aria-label="Language of the daily advice"></div>
   </div>
-  <p class="tagline">Air quality forecasts for Kolkata, Delhi and Bengaluru: the average amount of fine dust (PM2.5) for today, tomorrow and the day after, issued every morning. Each forecast is written into a public record that morning, before the day&rsquo;s measured value exists, and later checked against what the monitors measured.</p>
+  <p class="tagline">Air quality forecasts for Kolkata, Delhi and Bengaluru: the average amount of fine dust (PM2.5) for today, tomorrow and the day after, issued once a day. Each forecast is written into a public record when it is issued, before the day&rsquo;s measured value exists, and later checked against what the monitors measured.</p>
   <div id="banners"></div>
   <p class="issued" id="issued"></p>
 </header>
@@ -32,7 +32,7 @@
 
   <section aria-labelledby="h-past">
     <h2 id="h-past">Forecasts against what happened</h2>
-    <p class="lede">The last 90 days for each city. Days before the dotted line are a replay of the past: the model is retrained as if it were that morning, and sees nothing that came later. Days after it are live forecasts, saved in the record before their measured value existed.</p>
+    <p class="lede">The last 90 days for each city. Days before the dotted line are a replay of the past: the model is retrained as if it were that day, and sees nothing that came later. Days after it are live forecasts, saved in the record before their measured value existed.</p>
     <div class="controls" id="past-controls">
       <span class="label" id="lead-label">Forecast for</span>
       <div class="seg" id="leads" role="group" aria-labelledby="lead-label"></div>
@@ -55,7 +55,7 @@
       <dt>What is forecast</dt>
       <dd>The average PM2.5 over a calendar day in µg/m³, taken across the reference-grade monitors reported to OpenAQ within 20 to 25 km of each city centre. Bands and names follow the CPCB National Air Quality Index.</dd>
       <dt>No peeking</dt>
-      <dd>A forecast issued on the morning of day D uses readings up to the end of day D−1 and the weather forecast available that morning. The model is trained only on days that had finished by then. The replay of the past follows the same rule.</dd>
+      <dd>A forecast issued on day D uses readings up to the end of day D−1 and the weather forecast available when it is issued. The model is trained only on days that had finished by then. The replay of the past follows the same rule.</dd>
       <dt>Live forecasts</dt>
       <dd>Each forecast is added to <a data-repo="/blob/main/ledger/forecasts.csv">the forecast record</a> the same morning, before the day's measured value exists, and the repository's commit history shows when. The model never sees any reading from the day it forecasts. Two days later the measured value is added and the forecast is scored. A forecast that has been saved is never changed.</dd>
       <dt>What it is compared with</dt>

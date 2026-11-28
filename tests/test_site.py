@@ -41,6 +41,7 @@ def test_the_data_holds_what_the_page_needs(week):
     data = build_data(CFG, week.store, week.now)
     meta = data["meta"]
     assert meta["generated_at"] == "2026-03-13 09:15" and meta["issue_date"] == "2026-03-13"
+    assert meta["issued_at"] == "2026-03-13 09:15"
     assert meta["leads"] == [0, 1, 2] and meta["languages"] == ["en", "bn", "hi"]
     assert meta["interval"] == 0.8 and meta["demo"] is False
     assert [b["name"] for b in meta["bands"]] == [

@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/Anny-chan/India-air-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/Anny-chan/India-air-watch/actions/workflows/ci.yml)
 
-Daily PM2.5 forecasts for **Kolkata, Delhi and Bengaluru**, written into a public record every
-morning, before the day's measured value exists, and then scored against what the monitors measured.
+Daily PM2.5 forecasts for **Kolkata, Delhi and Bengaluru**, written into a public record once a
+day, before the day's measured value exists, and then scored against what the monitors measured.
 
 **Dashboard:** <https://anny-chan.github.io/India-air-watch/> ·
 [forecast record](ledger/forecasts.csv) · [design decisions](docs/DECISIONS.md)
@@ -12,7 +12,7 @@ morning, before the day's measured value exists, and then scored against what th
 
 ## What it does
 
-Every morning, a GitHub Actions workflow:
+Once a day (scheduled for 09:10 IST; GitHub can start it hours late), a GitHub Actions workflow:
 
 1. downloads the newest hourly PM2.5 readings from [OpenAQ](https://openaq.org) and weather from
    [Open-Meteo](https://open-meteo.com);
@@ -31,8 +31,8 @@ forecast was saved.
 Most forecasting projects are scored on a random split of old data, which lets the future leak
 into training and flatters the model. Here the evaluation is the product:
 
-- **No peeking.** A forecast issued on the morning of day D uses readings up to the end of D−1 and
-  the weather forecast available that morning. The training table is built so that this holds by
+- **No peeking.** A forecast issued on day D uses readings up to the end of D−1 and
+  the weather forecast available when it is issued. The training table is built so that this holds by
   construction, the models are trained only on days that had finished by then, and the tests
   destroy all data from D onwards and check that the forecast for D does not change.
 - **Written down first.** Forecasts go into an append-only ledger, before the day's measured value
@@ -53,7 +53,7 @@ flowchart LR
     OAQ["OpenAQ<br/>hourly PM2.5 from monitors"] --> QC["Quality control<br/>one city series per day"]
     OM["Open-Meteo<br/>archived and live weather"] --> FEAT
     CAMS["CAMS model<br/>via Open-Meteo"] --> SCORE
-    QC --> FEAT["Features<br/>only what was known that morning"]
+    QC --> FEAT["Features<br/>only what was known when it was issued"]
     FEAT --> MODEL["Quantile gradient boosting<br/>plus conformal ranges"]
     MODEL --> LEDGER[("ledger/forecasts.csv<br/>append-only")]
     QC --> OUT[("ledger/outcomes.csv<br/>added two days later")]
@@ -72,7 +72,7 @@ flowchart LR
   Diwali) and nine weather summaries. Training uses the weather forecasts that were archived 24, 48
   or 72 hours ahead, so the model learns from the kind of input it will really get.
 - **Model.** One gradient-boosted quantile model (10th, 50th, 90th percentile) per city and lead
-  time, trained each morning on days whose outcome is known, on log(1 + PM2.5). If no live weather
+  time, trained each day on days whose outcome is known, on log(1 + PM2.5). If no live weather
   forecast is available it falls back to a model without weather and says so.
 - **Backtest.** Once a week the past is replayed day by day with the same rules, retraining every
   30 days. This produces the skill numbers and the data that calibrate the ranges.
@@ -183,8 +183,9 @@ once and save the raw answers). `python -m airwatch --help` lists them.
 3. **GitHub Pages.** *Settings → Pages → Build and deployment → Source: GitHub Actions.*
 4. **First runs** (*Actions* tab, *Run workflow*): `Probe the real services` (checks that every
    endpoint answers as expected), then `Download the history` (continues by itself until done),
-   then `Daily forecast` with *force_backtest* ticked. After that it runs every morning at about
-   09:10 IST.
+   then `Daily forecast` with *force_backtest* ticked. After that it is scheduled for 09:10 IST every
+   day; GitHub can start scheduled runs hours late, so each forecast records the time it was really
+   issued, and the dashboard shows it.
 5. **Optional, wording of the advice.** Add a secret `LLM_API_KEY` (for example a free Groq or
    Google Gemini key) and, if you do not use Groq, the variables `LLM_BASE_URL` and `LLM_MODEL`.
    Without a key the advice is written from templates.

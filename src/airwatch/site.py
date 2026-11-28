@@ -141,6 +141,7 @@ def build_data(
                 "demo": demo,
                 "built_at": now.strftime(HOUR_FORMAT),
                 "generated_at": latest.get("generated_at"),
+                "issued_at": latest.get("issued_at"),
                 "issue_date": latest.get("issue_date"),
                 "repo": repo_url(),
                 "bands": bands(),
