@@ -67,6 +67,45 @@ def test_the_tables_are_filled_from_the_report_and_nothing_else():
     assert "2026-11-28 14:00" in block and "scripts/readme_results.py" in block
 
 
+def test_the_sentences_under_the_heading_are_counted_from_the_numbers(tmp_path):
+    data = summary()
+    block = readme_results.render(data, {"kolkata": "Kolkata", "delhi": "Delhi"})
+    found = [m for leads in data["cities"].values() for m in leads.values()]
+
+    better = sum(m["models"]["gbm"]["mae"] < m["models"]["persistence"]["mae"] for m in found)
+    sure = sum(m["skill_vs_persistence"]["gbm"]["ci_low"] > 0 for m in found)
+    linear = sum(m["models"]["ridge"]["mae"] < m["models"]["gbm"]["mae"] for m in found)
+    helped = sum(m["weather_gain"]["mae_reduction"] > 0 for m in found)
+    held = [m["interval"]["coverage_calibrated"] for m in found]
+
+    total = len(found)
+    assert f"repeated in {better} of {total} city" in block
+    assert f"entirely above zero in {sure} of them" in block
+    assert f"smaller than the boosted model's in {linear} of {total}" in block
+    assert f"lowered the typical miss in {helped} of {total}" in block
+    low, high = round(min(held) * 100), round(max(held) * 100)
+    assert f"held on {low}% to {high}% of the days" in block
+
+
+def test_the_season_sentence_says_which_winter_months_the_replay_lacks():
+    said = readme_results._season_sentence
+    assert "February to November" in said("2026-02-21", "2026-11-27")
+    assert "no days in December or January" in said("2026-02-21", "2026-11-27")
+    assert "no days in December" in said("2025-01-01", "2025-04-30")
+    assert "no days in January" in said("2025-11-01", "2025-12-31")
+    assert "includes December and January" in said("2025-11-01", "2026-03-31")
+
+
+def test_cities_come_in_the_order_of_the_configuration_and_zero_has_no_sign():
+    block = readme_results.render(summary(), {"delhi": "Delhi", "kolkata": "Kolkata"})
+    assert block.index("| Delhi | today |") < block.index("| Kolkata | today |")
+    assert readme_results._percent(-0.004, signed=True) == "0%"
+    assert readme_results._percent(0.126, signed=True) == "+13%"
+    assert readme_results._percent(-0.126, signed=True) == "-13%"
+    assert readme_results._number(-0.04, 1, signed=True) == "0.0"
+    assert readme_results._number(2.26, 1, signed=True) == "+2.3"
+
+
 def test_a_report_without_numbers_says_so_instead_of_inventing_any():
     empty = {"generated_at": "x", "settings": {}, "cities": {"kolkata": {"0": {"n": 0}}}}
     assert readme_results.render(empty, {}) == "The backtest has not produced numbers yet."

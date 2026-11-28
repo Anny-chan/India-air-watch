@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parent.parent
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 LEAD_NAMES = {0: "today", 1: "tomorrow", 2: "the day after"}
@@ -23,18 +25,24 @@ LEAD_NAMES = {0: "today", 1: "tomorrow", 2: "the day after"}
 def _percent(value: float | None, signed: bool = False) -> str:
     if value is None:
         return "n/a"
-    return f"{value * 100:+.0f}%" if signed else f"{value * 100:.0f}%"
+    shown = round(value * 100) + 0  # "+ 0" turns a rounded -0 into 0
+    return f"{shown:+d}%" if signed and shown else f"{shown:d}%"
 
 
 def _number(value: float | None, digits: int = 1, signed: bool = False) -> str:
     if value is None:
         return "n/a"
-    return f"{value:+.{digits}f}" if signed else f"{value:.{digits}f}"
+    shown = round(value, digits) + 0.0
+    return f"{shown:+.{digits}f}" if signed and shown else f"{shown:.{digits}f}"
 
 
 def _rows(summary: dict[str, Any], names: dict[str, str]):
-    """(city name, lead, metrics) for every city and lead that has a backtest."""
-    for city_id, leads in summary["cities"].items():
+    """(city name, lead, metrics) for every city and lead that has a backtest, cities in the
+    order of the configuration file."""
+    order = {city_id: place for place, city_id in enumerate(names)}
+    for city_id, leads in sorted(
+        summary["cities"].items(), key=lambda item: order.get(item[0], len(order))
+    ):
         for lead, metrics in sorted(leads.items(), key=lambda item: int(item[0])):
             if metrics.get("n"):
                 yield names.get(city_id, city_id.title()), int(lead), metrics
@@ -43,6 +51,53 @@ def _rows(summary: dict[str, Any], names: dict[str, str]):
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
     lines = ["| " + " | ".join(header) + " |", "|" + "|".join(" --- " for _ in header) + "|"]
     return lines + ["| " + " | ".join(row) + " |" for row in rows]
+
+
+def _months(first: str, last: str) -> list[int]:
+    """The calendar months (1-12) that the days first..last touch."""
+    days = pd.date_range(first, last, freq="D")
+    return sorted({int(day.month) for day in days})
+
+
+def _season_sentence(first: str, last: str) -> str:
+    covered = _months(first, last)
+    names = {12: "December", 1: "January"}
+    missing = [names[m] for m in (12, 1) if m not in covered]
+    span = f"{pd.Timestamp(first):%B} to {pd.Timestamp(last):%B}"
+    if not missing:
+        return (
+            f"The replay runs from {span} and includes December and January, when PM2.5 in "
+            "north India is usually highest."
+        )
+    return (
+        f"The replay runs from {span}. It has no days in {' or '.join(missing)}, when PM2.5 in "
+        "north India is usually highest, so these numbers say little about the winter smog."
+    )
+
+
+def _reading(found: list[tuple[str, int, dict[str, Any]]]) -> list[str]:
+    """Sentences computed from the numbers themselves, so they cannot disagree with the tables."""
+    total = len(found)
+    better = sum(m["models"]["gbm"]["mae"] < m["models"]["persistence"]["mae"] for _, _, m in found)
+    sure = sum(m["skill_vs_persistence"]["gbm"]["ci_low"] > 0 for _, _, m in found)
+    linear = sum(m["models"]["ridge"]["mae"] < m["models"]["gbm"]["mae"] for _, _, m in found)
+    held = [m["interval"]["coverage_calibrated"] for _, _, m in found]
+    helped = sum(m["weather_gain"]["mae_reduction"] > 0 for _, _, m in found)
+    sure_weather = sum(m["weather_gain"]["ci_low"] > 0 for _, _, m in found)
+    first = min(m["first_target"] for _, _, m in found)
+    last = max(m["last_target"] for _, _, m in found)
+    return [
+        f"- The boosted model's typical miss was smaller than yesterday's value repeated in "
+        f"{better} of {total} city and forecast-day combinations; its 95% interval was entirely "
+        f"above zero in {sure} of them.",
+        f"- The linear model's typical miss was smaller than the boosted model's in {linear} of "
+        f"{total}.",
+        f"- The 80% ranges held on {_percent(min(held))} to {_percent(max(held))} of the days "
+        "(the aim is 80%).",
+        f"- The weather forecast lowered the typical miss in {helped} of {total}, with a 95% "
+        f"interval entirely above zero in {sure_weather}.",
+        f"- {_season_sentence(first, last)}",
+    ]
 
 
 def render(summary: dict[str, Any], names: dict[str, str]) -> str:
@@ -96,6 +151,8 @@ def render(summary: dict[str, Any], names: dict[str, str]) -> str:
         f"{settings.get('min_train_days', '?')} days of data are used for training only. "
         f"{unit[0].upper() + unit[1:]}.",
         "",
+        *_reading(found),
+        "",
         "**How big is the typical miss, and is it better than yesterday's value?**",
         "",
         *_table(
@@ -103,7 +160,7 @@ def render(summary: dict[str, Any], names: dict[str, str]) -> str:
                 "City",
                 "Forecast for",
                 "Days tested",
-                "Model",
+                "Boosted model",
                 "Yesterday repeated",
                 "Usual for the season",
                 "Linear model",

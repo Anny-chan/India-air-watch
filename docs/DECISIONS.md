@@ -172,8 +172,8 @@ mistakes; the page says so.
 ## 11. What the real services taught me
 
 The first contact with OpenAQ and Open-Meteo happened on 28 November 2026, through the
-`Probe the real services` workflow, which saves every answer as it came. Five things differed from
-what the documentation suggests, and each changed the code:
+`Probe the real services` workflow, which saves every answer as it came. Several things differed
+from what the documentation suggests, and each changed the code:
 
 - **A location is dated by its newest sensor.** OpenAQ lists a monitoring station as a *location*
   with a first and last reading, but a location holds many sensors (CO, NO2, PM10, PM2.5, ...), and
@@ -196,11 +196,24 @@ what the documentation suggests, and each changed the code:
   expected readings it is built from (`coverage`); some hours rest on 2 of 4 readings. They are
   kept as they are; weighting hours by their coverage is a possible refinement that would have to
   show a gain in the backtest.
-- **Open-Meteo's archive of past forecasts has a speed cliff.** Windows of 7, 30 and 60 days
-  came back in 0.1, 0.6 and 0.6 s; a 120-day window took 115 s. The first history download used
-  120-day windows, timed out at 30 s on all three cities and left no weather at all. The weather is
-  now fetched in 30-day windows, each saved as soon as it arrives, so a failure half-way keeps
-  what was done and the next run carries on.
+- **Open-Meteo's archive of past forecasts is slow the first time a window is asked, and instant
+  after that.** The first history download used 120-day windows, timed out at 30 s on all three
+  cities and left no weather at all. A probe then measured the same 120-day window at 115 s, and
+  at 1.5 s half an hour later. A second probe asked 30-day windows at a place nobody had asked
+  about before: 7.6 s (October 2026), 20.5 s (March 2026), 4.8 s (September 2025), 2.3 s (March
+  2025), 0.14 s (September 2024) and 4.3 s (March 2024), and 0.13 s for the March 2024 window
+  asked a second time. So the delay does not follow the age of the days, nor clearly their number;
+  it is the first read. The weather is now fetched in 30-day windows, each saved as soon as it
+  arrives, so a failure half-way keeps what was done and the next run carries on. In the second
+  history download 6 of the 108 windows ran past the 60 s limit at least once (two of them three
+  or four times in a row) and the whole download took about 40 minutes. A daily run asks
+  for a few recent days, so this only matters for the very first download. That download now stops
+  by itself after 100 minutes (`ingest --max-minutes`), keeps what it has, and logs one line per
+  sensor and per weather window with the time it took.
+- **Weather is only downloaded for days that have a PM2.5 value.** The training table is built on
+  the days that have a city PM2.5 value (`features.build_table` reindexes the weather onto them),
+  so weather from before 19 February 2025 is never used. `weather.history_start` is 2025-01-01,
+  which leaves a few weeks of margin; the second download had fetched 14 months more than this.
 - **Open-Meteo's archive of past forecasts begins in February 2024.** January 2024 comes back
   empty (not as an error), so the history starts there. The weather and CAMS answers otherwise
   matched the documentation (21 weather columns, 0 % missing).
