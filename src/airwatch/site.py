@@ -109,6 +109,7 @@ def build_data(
     backtest = load_backtest_predictions(store)
     span = replay_span(summary)
     forecasts = ledger.load_forecasts(store)
+    issued_at = _saved_at(forecasts, latest.get("issue_date"))
     outcomes = ledger.load_outcomes(store)
     scored = ledger.scored(store)
     latest_cities = latest.get("cities", {})
@@ -141,7 +142,7 @@ def build_data(
                 "demo": demo,
                 "built_at": now.strftime(HOUR_FORMAT),
                 "generated_at": latest.get("generated_at"),
-                "issued_at": latest.get("issued_at"),
+                "issued_at": issued_at,
                 "issue_date": latest.get("issue_date"),
                 "repo": repo_url(),
                 "bands": bands(),
@@ -167,6 +168,17 @@ def build_data(
             },
         }
     )
+
+
+def _saved_at(forecasts: pd.DataFrame, issue_date: str | None) -> str | None:
+    """When the newest forecast of that day was saved, read from the ledger. The report's own
+    "generated_at" is the time of the latest run, which can be hours after the forecasts were saved
+    (a run that finds them already saved adds nothing)."""
+    if not issue_date:
+        return None
+    rows = forecasts.loc[forecasts["issue_date"] == pd.Timestamp(issue_date), "issued_at"]
+    newest = rows.max() if len(rows) else pd.NaT
+    return None if pd.isna(newest) else newest.strftime(HOUR_FORMAT)
 
 
 # -- the page ---------------------------------------------------------------------------------

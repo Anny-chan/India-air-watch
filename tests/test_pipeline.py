@@ -63,7 +63,6 @@ def test_the_latest_report_has_forecasts_and_advisories_in_three_languages(first
     latest = load_latest(store)
     kolkata = latest["cities"]["kolkata"]
     assert latest["issue_date"] == "2026-03-10" and len(kolkata["days"]) == 3
-    assert latest["issued_at"] == "2026-03-10 09:15"  # when the forecasts were saved
     assert [d["date"] for d in kolkata["days"]] == ["2026-03-10", "2026-03-11", "2026-03-12"]
     assert kolkata["days"][0]["band_name"] in {
         "Good",
@@ -76,15 +75,6 @@ def test_the_latest_report_has_forecasts_and_advisories_in_three_languages(first
     assert set(kolkata["advisories"]) == {"en", "bn", "hi"}
     assert kolkata["name_bn"] == "কলকাতা"
     assert load_status(store)["overall"] == result.status["overall"]
-
-
-def test_running_the_day_again_later_keeps_the_time_the_forecasts_were_saved(first_day, project):
-    store, openaq, meteo = project
-    openaq.until, meteo.now = first_day.openaq.until, first_day.meteo.now
-    run_daily(CFG, store, openaq, meteo, StubLLM(), DAY1 + 8 * HOUR)
-    latest = load_latest(store)
-    assert latest["generated_at"] == "2026-03-10 17:15"  # the run that has just finished
-    assert latest["issued_at"] == "2026-03-10 09:15"  # the ledger still holds the first forecasts
 
 
 def test_a_model_text_is_used_only_where_it_passes_the_checks(first_day):
@@ -207,4 +197,3 @@ def test_a_run_started_too_early_is_refused_unless_forced(project):
 def test_the_latest_report_of_a_day_without_forecasts_is_empty_not_wrong(tmp_path):
     latest = build_latest(CFG, Store(tmp_path), DAY1, None)
     assert latest["cities"]["delhi"]["days"] == [] and latest["cities"]["delhi"]["advisories"] == {}
-    assert latest["issued_at"] is None  # nothing was saved, so there is no time to show

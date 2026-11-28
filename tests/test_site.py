@@ -12,7 +12,7 @@ from airwatch.pipeline import run_daily
 from airwatch.site import MARKER, SERIES_DAYS, build_data, build_site, render_html, repo_url
 from airwatch.store import Store
 from tests.fakes import StubLLM
-from tests.pipeline_world import CFG, DAY, DAY1, advance, clients
+from tests.pipeline_world import CFG, DAY, DAY1, HOUR, advance, clients
 
 
 @pytest.fixture(scope="module")
@@ -105,6 +105,18 @@ def test_the_track_record_is_included(week):
     assert data["live"]["kolkata"]["0"]["n"] >= 1
 
 
+def test_the_page_shows_when_the_forecasts_were_saved_not_when_the_last_run_finished(
+    first_day, project
+):
+    store, openaq, meteo = project
+    openaq.until, meteo.now = first_day.openaq.until, first_day.meteo.now
+    later = DAY1 + 8 * HOUR
+    run_daily(CFG, store, openaq, meteo, StubLLM(), later)  # finds all nine already saved
+    meta = build_data(CFG, store, later)["meta"]
+    assert meta["generated_at"] == "2026-03-10 17:15"  # the run that has just finished
+    assert meta["issued_at"] == "2026-03-10 09:15"  # the ledger still holds the first forecasts
+
+
 def test_the_data_is_strict_json(week):
     json.dumps(build_data(CFG, week.store, week.now), allow_nan=False)  # no NaN or infinity
 
@@ -114,6 +126,7 @@ def test_an_empty_project_still_gives_a_complete_set_of_files(tmp_path):
     index = build_site(CFG, store, DAY1, out=tmp_path / "site")
     data = json.loads((tmp_path / "site" / "data.json").read_text(encoding="utf-8"))
     assert index.exists() and data["meta"]["generated_at"] is None
+    assert data["meta"]["issued_at"] is None
     assert all(c["days"] == [] and set(c["series"]) == {"0", "1", "2"} for c in data["cities"])
     assert not (tmp_path / "site" / "ledger").exists()  # nothing to copy yet
 

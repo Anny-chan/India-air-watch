@@ -201,10 +201,6 @@
     return h('p', { class: `banner ${kind}`, role: kind === 'bad' ? 'alert' : null }, h('b', {}, label), text);
   }
 
-  // When the forecasts on the page were saved. Running a day again later does not change it.
-  // A report written before this field existed only has the time of the run.
-  const issuedAt = () => ('issued_at' in M ? M.issued_at : M.generated_at);
-
   function renderTop() {
     const host = $('#banners');
     host.replaceChildren();
@@ -212,17 +208,17 @@
       host.append(
         banner('demo', 'Demo data.', 'Everything on this page comes from a made-up city, to show the layout. None of it is a measurement or a real forecast.'),
       );
-    } else if (issuedAt() && stampAgeHours(issuedAt()) > 36) {
+    } else if (M.issued_at && stampAgeHours(M.issued_at) > 36) {
       host.append(
-        banner('warn', 'Out of date.', `The newest forecasts were issued on ${stamp(issuedAt())}. The daily run may have failed; see Data health below.`),
+        banner('warn', 'Out of date.', `The newest forecasts were issued on ${stamp(M.issued_at)}. The daily run may have failed; see Data health below.`),
       );
     }
     if (D.status.overall === 'fail') {
       host.append(banner('bad', 'Problem in the latest run.', 'Something failed during the latest daily run. The details are under Data health.'));
     }
     const dates = D.cities.flatMap((c) => c.days.map((d) => d.date)).sort();
-    $('#issued').textContent = issuedAt()
-      ? `Forecasts issued ${stamp(issuedAt())}, for ${dayLabel(dates[0])}${dates.length > 1 && dates[dates.length - 1] !== dates[0] ? ` to ${dayLabel(dates[dates.length - 1])}` : ''}.`
+    $('#issued').textContent = M.issued_at
+      ? `Forecasts issued ${stamp(M.issued_at)}, for ${dayLabel(dates[0])}${dates.length > 1 && dates[dates.length - 1] !== dates[0] ? ` to ${dayLabel(dates[dates.length - 1])}` : ''}.`
       : 'No forecasts have been issued yet.';
   }
 
