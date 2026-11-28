@@ -29,7 +29,7 @@ class FakeOpenAQ:
             for k in range(sensors):
                 self._owner[1000 * (i + 1) + k] = (city_id, k)
 
-    def discover(self, city):
+    def discover(self, city, active_since=None):
         if self.reject_key:
             raise AuthError("openaq: HTTP 401, the API key was refused")
         return [
