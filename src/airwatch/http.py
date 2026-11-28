@@ -82,6 +82,28 @@ class RateLimiter:
             self._sleep(wait + 0.01)
 
 
+class TimeBudget:
+    """A wall-clock allowance for a whole run, shared by every client that is given it.
+
+    Once it is used up, the next request raises :class:`BudgetExhausted`, so a long download
+    stops between two requests, keeps what it has and leaves the rest for the next run.
+    """
+
+    def __init__(self, seconds: float, *, clock: Callable[[], float] = time.monotonic) -> None:
+        self.seconds = seconds
+        self._clock = clock
+        self._ends = clock() + seconds
+
+    def left(self) -> float:
+        return self._ends - self._clock()
+
+    def check(self, who: str) -> None:
+        if self.left() <= 0:
+            raise BudgetExhausted(
+                f"{who}: the time allowance of {self.seconds / 60:.0f} minutes is used up"
+            )
+
+
 def _seconds_until_reset(headers: Mapping[str, str]) -> float | None:
     for name in ("x-ratelimit-reset", "retry-after"):
         value = headers.get(name)
@@ -107,6 +129,7 @@ class HttpClient:
         retries: int = 4,
         backoff: float = 1.0,
         max_requests: int | None = None,
+        budget: TimeBudget | None = None,
         max_rate_wait: float = 90.0,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -118,6 +141,7 @@ class HttpClient:
         self.retries = retries
         self.backoff = backoff
         self.max_requests = max_requests
+        self.budget = budget
         self.max_rate_wait = max_rate_wait
         self._sleep = sleep
         self.requests_made = 0
@@ -140,6 +164,8 @@ class HttpClient:
         while True:
             if self.max_requests is not None and self.requests_made >= self.max_requests:
                 raise BudgetExhausted(f"{self.name}: request budget of {self.max_requests} used up")
+            if self.budget is not None:
+                self.budget.check(self.name)
             if self.limiter is not None:
                 self.limiter.wait_turn()
             self.requests_made += 1

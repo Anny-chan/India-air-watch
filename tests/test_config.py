@@ -94,3 +94,12 @@ def test_the_city_lookup_names_the_known_cities():
     cfg = load_config(REPO_CONFIG)
     with pytest.raises(ConfigError, match="kolkata"):
         cfg.city("atlantis")
+
+
+def test_the_weather_start_date_must_be_a_date():
+    raw = base()
+    raw["weather"]["history_start"] = "last spring"
+    with pytest.raises(ConfigError, match="weather.history_start"):
+        config_from_dict(raw)
+    raw["weather"]["history_start"] = "2025-01-01"
+    assert config_from_dict(raw).weather.history_start == "2025-01-01"

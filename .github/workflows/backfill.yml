@@ -48,7 +48,9 @@ jobs:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
         run: |
           set +e
-          python -m airwatch ingest
+          # Stops by itself after 100 minutes (exit code 10), so the job always has time left to
+          # save what was downloaded before its own limit of 150 minutes.
+          python -m airwatch ingest --max-minutes 100
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Save what was downloaded
         run: bash scripts/commit_data.sh "Download history ($(date -u +%F\ %H:%M) UTC)"

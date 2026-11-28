@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .config import Config
-from .http import HttpClient, RateLimiter
+from .http import HttpClient, RateLimiter, TimeBudget
 from .llm import LLMClient, settings_from_env
 from .openaq import OpenAQ
 from .openmeteo import OpenMeteo
@@ -22,6 +22,7 @@ def make_openaq(
     cfg: Config,
     *,
     max_requests: int | None = None,
+    budget: TimeBudget | None = None,
     env: Mapping[str, str] | None = None,
     session: Any = None,
 ) -> OpenAQ:
@@ -34,16 +35,21 @@ def make_openaq(
         headers={"X-API-Key": key} if key else {},
         limiter=RateLimiter(cfg.openaq.requests_per_minute, cfg.openaq.requests_per_hour),
         max_requests=max_requests,
+        budget=budget,
         session=session,
     )
     return OpenAQ(http, cfg.openaq.base_url, monitor_only=cfg.openaq.monitor_only)
 
 
-def make_meteo(cfg: Config, *, session: Any = None) -> OpenMeteo:
+def make_meteo(cfg: Config, *, budget: TimeBudget | None = None, session: Any = None) -> OpenMeteo:
     # Open-Meteo's free tier allows 600 requests a minute; this project needs a few a day. The
     # archive of past forecasts is slow for very long windows (see config.yaml), hence 60 s.
     http = HttpClient(
-        name="open-meteo", limiter=RateLimiter(60, 1500), session=session, timeout=60.0
+        name="open-meteo",
+        limiter=RateLimiter(60, 1500),
+        session=session,
+        timeout=60.0,
+        budget=budget,
     )
     return OpenMeteo(http, cfg.weather)
 

@@ -19,6 +19,7 @@ from pathlib import Path
 from .clients import make_llm, make_meteo, make_openaq
 from .config import ConfigError, load_config
 from .dataset import load_city
+from .http import TimeBudget
 from .ingest import refresh_stations
 from .monitor import CityRun, run_checks
 from .pipeline import (
@@ -61,6 +62,12 @@ def build_parser() -> argparse.ArgumentParser:
     ingest = commands.add_parser("ingest", help="download readings, weather and CAMS values")
     ingest.add_argument("--city", action="append", help="only this city (repeatable)")
     ingest.add_argument("--max-requests", type=int, help="stop after this many OpenAQ requests")
+    ingest.add_argument(
+        "--max-minutes",
+        type=float,
+        help="stop asking the data providers after this many minutes; what was saved is kept "
+        "and the next run continues",
+    )
 
     commands.add_parser("backtest", help="replay the past and save the results")
 
@@ -142,11 +149,13 @@ def cmd_ingest(args, cfg, store) -> int:
     runs = {c.id: CityRun(c.id) for c in cfg.cities}
     errors: list[str] = []
     only = set(args.city) if args.city else None
+    # one allowance for both providers: the run stops asking when it is used up
+    budget = TimeBudget(args.max_minutes * 60) if args.max_minutes else None
     download(
         cfg,
         store,
-        make_openaq(cfg, max_requests=args.max_requests),
-        make_meteo(cfg),
+        make_openaq(cfg, max_requests=args.max_requests, budget=budget),
+        make_meteo(cfg, budget=budget),
         now,
         runs,
         errors,

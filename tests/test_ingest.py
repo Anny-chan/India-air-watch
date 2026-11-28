@@ -332,6 +332,34 @@ def test_a_long_history_is_downloaded_window_by_window_and_every_window_is_saved
     assert days == 27 and len(store.load_weather("kolkata")[1]) == 27
 
 
+def test_the_weather_archive_starts_at_its_own_date_but_never_before_the_history_start(tmp_path):
+    later = make_config(
+        history_start="2026-11-01", weather={"chunk_days": 10, "history_start": "2026-11-15"}
+    )
+    meteo = StubMeteo()
+    ingest.sync_weather(later, meteo, Store(tmp_path / "a"), later.city("kolkata"), NOW)
+    assert meteo.calls[0][0] == pd.Timestamp("2026-11-15")
+
+    earlier = make_config(
+        history_start="2026-11-01", weather={"chunk_days": 10, "history_start": "2026-10-01"}
+    )
+    meteo = StubMeteo()
+    ingest.sync_weather(earlier, meteo, Store(tmp_path / "b"), earlier.city("kolkata"), NOW)
+    assert meteo.calls[0][0] == pd.Timestamp("2026-11-01")
+
+
+def test_the_log_shows_which_windows_and_sensors_are_done(tmp_path, caplog):
+    cfg, store = (
+        make_config(history_start="2026-11-01", weather={"chunk_days": 10}),
+        Store(tmp_path),
+    )
+    with caplog.at_level("INFO", logger="airwatch.ingest"):
+        ingest.sync_weather(cfg, StubMeteo(), store, cfg.city("kolkata"), NOW)
+    lines = [r.getMessage() for r in caplog.records]
+    assert any(line.startswith("kolkata: weather 2026-11-01 to 2026-11-10 saved") for line in lines)
+    assert any(line.startswith("kolkata: weather 2026-11-21 to 2026-11-27 saved") for line in lines)
+
+
 def test_a_timeout_half_way_keeps_the_windows_already_saved_and_the_next_run_resumes(tmp_path):
     cfg, store = (
         make_config(history_start="2026-11-01", weather={"chunk_days": 10}),

@@ -11,6 +11,7 @@ Every download is incremental and safe to repeat:
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -137,6 +138,7 @@ def ingest_city(
             continue
         sensor_id = int(station["sensor_id"])
         summary.sensors += 1
+        rows_before = summary.rows
         try:
             for chunk_start, chunk_stop in plan_windows(*window, cfg.openaq.chunk_days):
                 hours = openaq.hours(sensor_id, chunk_start, chunk_stop)
@@ -147,6 +149,13 @@ def ingest_city(
                     "fetched_to": chunk_stop.strftime(HOUR_FORMAT)
                 }
                 store.save_state(state)
+            log.info(
+                "%s: sensor %s done, %d readings (%d sensors so far)",
+                city.id,
+                sensor_id,
+                summary.rows - rows_before,
+                summary.sensors,
+            )
         except BudgetExhausted as error:
             summary.stopped_early = True
             summary.message = str(error)
@@ -178,10 +187,13 @@ def sync_weather(cfg: Config, meteo: OpenMeteo, store: Store, city: City, now: p
     state = store.load_state()
     fetched = state.get("weather", {}).get(city.id)
     start = cfg.start
+    if cfg.weather.history_start:
+        start = max(start, day(cfg.weather.history_start))
     if fetched:
         start = max(start, day(fetched) - pd.Timedelta(days=3))
     stored = 0
     for chunk_start, chunk_end in day_chunks(start, day(now), cfg.weather.chunk_days):
+        began = time.monotonic()
         hourly = meteo.previous_runs(city.lat, city.lon, chunk_start, chunk_end)
         if not hourly.empty:
             vintages = split_vintages(hourly, cfg.weather.previous_days)
@@ -190,6 +202,13 @@ def sync_weather(cfg: Config, meteo: OpenMeteo, store: Store, city: City, now: p
             stored += int(len(next(iter(daily.values()), [])))
         state.setdefault("weather", {})[city.id] = chunk_end.strftime("%Y-%m-%d")
         store.save_state(state)
+        log.info(
+            "%s: weather %s to %s saved (%.0f s)",
+            city.id,
+            chunk_start.date(),
+            chunk_end.date(),
+            time.monotonic() - began,
+        )
     return stored
 
 

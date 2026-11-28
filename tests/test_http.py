@@ -8,6 +8,7 @@ from airwatch.http import (
     HttpClient,
     NotFoundError,
     RateLimiter,
+    TimeBudget,
 )
 from tests.helpers import FakeClock, FakeResponse, FakeSession
 
@@ -167,3 +168,33 @@ def test_retries_count_against_the_budget():
     http.get_json(URL)
     assert http.requests_made == 2
     assert len(session.calls) == 2
+
+
+# -- the time allowance -------------------------------------------------------------------------
+
+
+def test_a_request_after_the_time_allowance_is_refused_without_touching_the_network():
+    clock = FakeClock()
+    budget = TimeBudget(600, clock=clock)  # ten minutes
+    http, session, _ = client(
+        [FakeResponse(200, {"ok": 1}), FakeResponse(200, {"ok": 2})], budget=budget
+    )
+    assert http.get_json(URL) == {"ok": 1}
+    clock.now += 599
+    assert http.get_json(URL) == {"ok": 2}  # one second left: still allowed
+    clock.now += 2
+    with pytest.raises(BudgetExhausted, match="time allowance of 10 minutes"):
+        http.get_json(URL)
+    assert len(session.calls) == 2
+
+
+def test_two_clients_share_one_allowance():
+    clock = FakeClock()
+    budget = TimeBudget(60, clock=clock)
+    first, _, _ = client([FakeResponse(200, {})], budget=budget)
+    second, session, _ = client([FakeResponse(200, {})], budget=budget)
+    first.get_json(URL)
+    clock.now += 61
+    with pytest.raises(BudgetExhausted):
+        second.get_json(URL)
+    assert session.calls == []

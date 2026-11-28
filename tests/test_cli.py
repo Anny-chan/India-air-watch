@@ -82,3 +82,24 @@ def test_ingest_tells_the_workflow_whether_there_is_more_to_download(project, mo
     assert outcome(ingest_error="refused") == 1
     assert outcome(stopped_early=True, errors=True) == 1  # a failure outranks "more to do"
     assert now_ist().tzinfo is None  # the helpers hand out plain IST wall-clock times
+
+
+def test_ingest_can_be_given_a_time_allowance_that_both_providers_share(project, monkeypatch):
+    seen = {}
+
+    def recorder(name):
+        def make(cfg, **kwargs):
+            seen[name] = kwargs
+
+        return make
+
+    monkeypatch.setattr(cli, "make_openaq", recorder("openaq"))
+    monkeypatch.setattr(cli, "make_meteo", recorder("meteo"))
+    monkeypatch.setattr(cli, "download", lambda *args, **kwargs: None)
+
+    assert main(["--root", str(project), "ingest"]) == 0
+    assert seen["openaq"]["budget"] is None and seen["meteo"]["budget"] is None
+
+    assert main(["--root", str(project), "ingest", "--max-minutes", "90"]) == 0
+    budget = seen["openaq"]["budget"]
+    assert budget is seen["meteo"]["budget"] and budget.seconds == 5400

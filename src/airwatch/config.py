@@ -114,8 +114,19 @@ class WeatherConfig:
     variables: tuple[str, ...] = SUPPORTED_WEATHER_VARIABLES
     previous_days: tuple[int, ...] = (1, 2, 3)
     chunk_days: int = 30
+    # First day of the weather archive to download; None means the history start. Weather is only
+    # ever looked up for days that have a PM2.5 value, so earlier days would be downloaded for
+    # nothing.
+    history_start: str | None = None
 
     def __post_init__(self) -> None:
+        if self.history_start is not None:
+            try:
+                day(self.history_start)
+            except (ValueError, TypeError) as error:
+                raise ConfigError(
+                    f"weather.history_start must be a YYYY-MM-DD date: {error}"
+                ) from error
         bad = sorted(set(self.variables) - set(SUPPORTED_WEATHER_VARIABLES))
         _require(
             not bad, "weather", f"unsupported variable(s) {bad}; use {SUPPORTED_WEATHER_VARIABLES}"
