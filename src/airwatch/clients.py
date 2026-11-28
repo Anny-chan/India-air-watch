@@ -40,8 +40,11 @@ def make_openaq(
 
 
 def make_meteo(cfg: Config, *, session: Any = None) -> OpenMeteo:
-    # Open-Meteo's free tier allows 600 requests a minute; this project needs a few a day.
-    http = HttpClient(name="open-meteo", limiter=RateLimiter(60, 1500), session=session)
+    # Open-Meteo's free tier allows 600 requests a minute; this project needs a few a day. The
+    # archive of past forecasts is slow for very long windows (see config.yaml), hence 60 s.
+    http = HttpClient(
+        name="open-meteo", limiter=RateLimiter(60, 1500), session=session, timeout=60.0
+    )
     return OpenMeteo(http, cfg.weather)
 
 

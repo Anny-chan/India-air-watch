@@ -77,6 +77,8 @@ def test_ingest_tells_the_workflow_whether_there_is_more_to_download(project, mo
 
     assert outcome() == 0
     assert outcome(stopped_early=True) == EXIT_MORE_TO_DOWNLOAD
+    # the weather archive timing out half-way is unfinished work too, not a failure
+    assert outcome(weather_error="open-meteo: read timed out") == EXIT_MORE_TO_DOWNLOAD
     assert outcome(ingest_error="refused") == 1
     assert outcome(stopped_early=True, errors=True) == 1  # a failure outranks "more to do"
     assert now_ist().tzinfo is None  # the helpers hand out plain IST wall-clock times

@@ -287,11 +287,14 @@ def test_a_city_with_no_stations_is_reported_but_not_fatal(tmp_path, caplog):
 
 
 class StubMeteo:
-    def __init__(self):
+    def __init__(self, fail_on_call=None):
         self.calls = []
+        self.fail_on_call = fail_on_call  # the number of the call that times out, 1-based
 
     def previous_runs(self, lat, lon, start, end):
         self.calls.append((start, end))
+        if self.fail_on_call == len(self.calls):
+            raise ApiError("open-meteo: network error after 5 tries: Read timed out")
         index = pd.date_range(start, end + pd.Timedelta(hours=23), freq="h")
         columns = {f"{v}__d{n}": 20.0 for v in make_config().weather.variables for n in (1, 2, 3)}
         return pd.DataFrame(columns, index=index)
@@ -316,6 +319,34 @@ def test_weather_is_downloaded_once_and_then_only_the_recent_days(tmp_path):
         pd.Timestamp("2026-11-28"),
     )  # last day - 3
     assert len(store.load_weather("kolkata")[1]) == 9
+
+
+def test_a_long_history_is_downloaded_window_by_window_and_every_window_is_saved(tmp_path):
+    cfg, store = (
+        make_config(history_start="2026-11-01", weather={"chunk_days": 10}),
+        Store(tmp_path),
+    )
+    meteo = StubMeteo()
+    days = ingest.sync_weather(cfg, meteo, store, cfg.city("kolkata"), NOW)
+    assert [(a.day, b.day) for a, b in meteo.calls] == [(1, 10), (11, 20), (21, 27)]
+    assert days == 27 and len(store.load_weather("kolkata")[1]) == 27
+
+
+def test_a_timeout_half_way_keeps_the_windows_already_saved_and_the_next_run_resumes(tmp_path):
+    cfg, store = (
+        make_config(history_start="2026-11-01", weather={"chunk_days": 10}),
+        Store(tmp_path),
+    )
+    broken = StubMeteo(fail_on_call=3)
+    with pytest.raises(ApiError, match="Read timed out"):
+        ingest.sync_weather(cfg, broken, store, cfg.city("kolkata"), NOW)
+    assert len(store.load_weather("kolkata")[1]) == 20  # the first two windows were kept
+    assert store.load_state()["weather"]["kolkata"] == "2026-11-20"
+
+    meteo = StubMeteo()
+    ingest.sync_weather(cfg, meteo, store, cfg.city("kolkata"), NOW)
+    assert meteo.calls[0][0] == pd.Timestamp("2026-11-17")  # position minus the 3-day rewrite
+    assert len(store.load_weather("kolkata")[1]) == 27
 
 
 def test_cams_history_keeps_only_complete_past_days(tmp_path):

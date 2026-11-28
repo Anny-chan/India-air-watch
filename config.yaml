@@ -64,7 +64,7 @@ weather:
     - wind_direction_10m
     - cloud_cover
   previous_days: [1, 2, 3]     # forecast made 24, 48 and 72 hours before the day it describes
-  chunk_days: 120
+  chunk_days: 30               # the archive answers 60 days in 0.6 s but 120 days in 115 s (measured)
 
 cams:
   bias_window_days: 28         # CAMS is rescaled by observed/CAMS over this many recent days

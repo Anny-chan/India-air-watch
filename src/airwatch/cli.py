@@ -166,7 +166,10 @@ def cmd_ingest(args, cfg, store) -> int:
         print(f"error: {error}")
     if errors or any(r.ingest_error for r in runs.values()):
         return 1
-    return EXIT_MORE_TO_DOWNLOAD if any(r.stopped_early for r in runs.values()) else 0
+    # Unfinished work (the request budget ran out, or the weather archive timed out half-way) is
+    # not a failure: what was saved is kept and the next run carries on.
+    unfinished = any(r.stopped_early or r.weather_error for r in runs.values())
+    return EXIT_MORE_TO_DOWNLOAD if unfinished else 0
 
 
 def cmd_backtest(args, cfg, store) -> int:

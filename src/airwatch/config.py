@@ -113,7 +113,7 @@ class WeatherConfig:
     air_quality_url: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
     variables: tuple[str, ...] = SUPPORTED_WEATHER_VARIABLES
     previous_days: tuple[int, ...] = (1, 2, 3)
-    chunk_days: int = 120
+    chunk_days: int = 30
 
     def __post_init__(self) -> None:
         bad = sorted(set(self.variables) - set(SUPPORTED_WEATHER_VARIABLES))

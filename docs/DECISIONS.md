@@ -196,6 +196,11 @@ what the documentation suggests, and each changed the code:
   expected readings it is built from (`coverage`); some hours rest on 2 of 4 readings. They are
   kept as they are; weighting hours by their coverage is a possible refinement that would have to
   show a gain in the backtest.
+- **Open-Meteo's archive of past forecasts has a speed cliff.** Windows of 7, 30 and 60 days
+  came back in 0.1, 0.6 and 0.6 s; a 120-day window took 115 s. The first history download used
+  120-day windows, timed out at 30 s on all three cities and left no weather at all. The weather is
+  now fetched in 30-day windows, each saved as soon as it arrives, so a failure half-way keeps
+  what was done and the next run carries on.
 - **Open-Meteo's archive of past forecasts begins in February 2024.** January 2024 comes back
   empty (not as an error), so the history starts there. The weather and CAMS answers otherwise
   matched the documentation (21 weather columns, 0 % missing).

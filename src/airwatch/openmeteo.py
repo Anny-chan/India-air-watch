@@ -51,7 +51,7 @@ class OpenMeteo:
             for n in self.config.previous_days
         }
         frames = []
-        for chunk_start, chunk_end in _chunks(day(start), day(end), self.config.chunk_days):
+        for chunk_start, chunk_end in day_chunks(day(start), day(end), self.config.chunk_days):
             payload = self._previous_runs_chunk(lat, lon, names, chunk_start, chunk_end)
             if payload is not None:
                 frames.append(_hourly_frame(payload, names, "previous runs"))
@@ -115,9 +115,10 @@ def _place(lat: float, lon: float) -> dict[str, str]:
     return {"latitude": f"{lat:.4f}", "longitude": f"{lon:.4f}"}
 
 
-def _chunks(
+def day_chunks(
     start: pd.Timestamp, end: pd.Timestamp, days: int
 ) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Consecutive windows of at most ``days`` days (both ends included) covering start..end."""
     chunks = []
     cursor = start
     while cursor <= end:

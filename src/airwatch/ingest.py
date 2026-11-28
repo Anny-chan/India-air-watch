@@ -18,7 +18,7 @@ import pandas as pd
 from .config import City, Config
 from .http import ApiError, AuthError, BudgetExhausted, NotFoundError
 from .openaq import OpenAQ, Station, stations_to_frame
-from .openmeteo import OpenMeteo
+from .openmeteo import OpenMeteo, day_chunks
 from .qc import daily_mean_of
 from .store import Store
 from .timeutil import HOUR_FORMAT, as_ns, day
@@ -169,27 +169,28 @@ def ingest_city(
 def sync_weather(cfg: Config, meteo: OpenMeteo, store: Store, city: City, now: pd.Timestamp) -> int:
     """Download the weather forecasts that were made in the past for the days not yet stored.
 
-    Returns the number of days stored. Only days up to today are asked for; the archive of past
-    forecasts is rewritten for the last three days each time in case the newest values were still
-    being completed.
+    The work is done in windows of ``weather.chunk_days`` days and every window is saved as soon
+    as it arrives, with the position kept in the state file. If the provider times out or limits
+    the requests half-way, the windows already done are kept and the next run carries on from
+    there. The archive of the last three days is rewritten each time in case the newest values
+    were still being completed. Returns the number of days stored by this call.
     """
     state = store.load_state()
     fetched = state.get("weather", {}).get(city.id)
     start = cfg.start
     if fetched:
         start = max(start, day(fetched) - pd.Timedelta(days=3))
-    end = day(now)
-    if start > end:
-        return 0
-    hourly = meteo.previous_runs(city.lat, city.lon, start, end)
-    if hourly.empty:
-        return 0
-    vintages = split_vintages(hourly, cfg.weather.previous_days)
-    daily = {n: daily_weather_features(v) for n, v in vintages.items()}
-    store.save_weather(city.id, daily)
-    state.setdefault("weather", {})[city.id] = end.strftime("%Y-%m-%d")
-    store.save_state(state)
-    return int(len(next(iter(daily.values()), [])))
+    stored = 0
+    for chunk_start, chunk_end in day_chunks(start, day(now), cfg.weather.chunk_days):
+        hourly = meteo.previous_runs(city.lat, city.lon, chunk_start, chunk_end)
+        if not hourly.empty:
+            vintages = split_vintages(hourly, cfg.weather.previous_days)
+            daily = {n: daily_weather_features(v) for n, v in vintages.items()}
+            store.save_weather(city.id, daily)
+            stored += int(len(next(iter(daily.values()), [])))
+        state.setdefault("weather", {})[city.id] = chunk_end.strftime("%Y-%m-%d")
+        store.save_state(state)
+    return stored
 
 
 def sync_cams(
