@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/Anny-chan/India-air-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/Anny-chan/India-air-watch/actions/workflows/ci.yml)
 
-Daily PM2.5 forecasts for **Kolkata, Delhi and Bengaluru**, saved in a public record *before* the
-day happens and then scored against what the monitors measured.
+Daily PM2.5 forecasts for **Kolkata, Delhi and Bengaluru**, written into a public record every
+morning, before the day's measured value exists, and then scored against what the monitors measured.
 
 **Dashboard:** <https://anny-chan.github.io/India-air-watch/> ·
 [forecast record](ledger/forecasts.csv) · [design decisions](docs/DECISIONS.md)
@@ -33,8 +33,9 @@ into training and flatters the model. Here the evaluation is the product:
   the weather forecast available that morning. The training table is built so that this holds by
   construction, the models are trained only on days that had finished by then, and the tests
   destroy all data from D onwards and check that the forecast for D does not change.
-- **Saved before the day.** Forecasts go into an append-only ledger. Re-running a day keeps the
-  first forecast. The measured value is added two days later, once late readings have arrived.
+- **Written down first.** Forecasts go into an append-only ledger, before the day's measured value
+  exists. Re-running a day keeps the first forecast. The measured value is added two days later,
+  once late readings have arrived.
 - **Beat the simple guesses or don't claim anything.** Every forecast is compared with yesterday's
   value repeated, the usual value for the time of year, a linear model, and the Copernicus (CAMS)
   atmosphere model rescaled to the local level. Skill comes with a 95% interval from a block

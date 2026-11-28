@@ -107,7 +107,7 @@ models, the calibrated ranges (using the same rolling rule as production) and th
 (MAE, RMSE, bias, skill, range coverage, band accuracy, alert precision and recall at 60 and
 90 µg/m³ with 95% intervals). It runs weekly in the daily workflow.
 
-**Reported separately:** the replay of the past and the forecasts saved before the day. They answer
+**Reported separately:** the replay of the past and the live forecasts. They answer
 different questions: the replay has far more days, the live record cannot have been tuned.
 
 ## 7. The ledger: append-only, first write wins
@@ -168,3 +168,38 @@ mistakes; the page says so.
   than 45 days of them remain.
 - No claims before measurements: the README and the dashboard show accuracy numbers only when
   the backtest or the ledger has produced them.
+
+## 11. What the real services taught me
+
+The first contact with OpenAQ and Open-Meteo happened on 28 November 2026, through the
+`Probe the real services` workflow, which saves every answer as it came. Five things differed from
+what the documentation suggests, and each changed the code:
+
+- **A location is dated by its newest sensor.** OpenAQ lists a monitoring station as a *location*
+  with a first and last reading, but a location holds many sensors (CO, NO2, PM10, PM2.5, ...), and
+  its dates are those of the sensor that reported last. The first probe asked for hourly values of
+  a "currently reporting" station and got an empty answer, because the PM2.5 sensor itself had
+  stopped years earlier. The probe now asks every PM2.5 sensor for its own first and last reading
+  (the *census* table in its summary), and the pipeline's station lookup does the same
+  (`OpenAQ.discover(city, active_since=...)`).
+- **Old and new sensors sit side by side.** Every CPCB station has an old PM2.5 sensor that ends on
+  31 October 2022 and a new one that starts on 19 February 2025; nothing is published in between.
+  Of the PM2.5 sensors listed around each city, 10 of 24 (Kolkata), 49 of 120 (Delhi) and 10 of 21
+  (Bengaluru) are alive. Without the sensor-level dates, the first history download would have
+  spent about two thirds of its requests asking dead sensors for years of nothing.
+- **So the city series starts on 19 February 2025.** Before that date a city has at most one
+  reporting monitor (a US consulate monitor in Kolkata, the US embassy monitor in Delhi), which is
+  fewer than the minimum number of stations an hour needs (`min_stations`). The usable history is
+  therefore about 21 months, and a backtest that trains on its first 365 days tests on the rest. A
+  forecast season it cannot cover is said so in the README's limitations.
+- **Hourly values are the provider's own hourly means.** Each hourly row says how many of the
+  expected readings it is built from (`coverage`); some hours rest on 2 of 4 readings. They are
+  kept as they are; weighting hours by their coverage is a possible refinement that would have to
+  show a gain in the backtest.
+- **Open-Meteo's archive of past forecasts begins in February 2024.** January 2024 comes back
+  empty (not as an error), so the history starts there. The weather and CAMS answers otherwise
+  matched the documentation (21 weather columns, 0 % missing).
+
+The checks behind each statement are the probe's summary and its saved raw answers; the code that
+copes with them is tested with answers in the same shape (`tests/helpers.py`).
+

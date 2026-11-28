@@ -353,7 +353,7 @@
     const live = scored.filter((r) => r[5]);
     const parts = [];
     if (replay.length) parts.push(`Replay: the ${NOMINAL}% range held on ${held(replay)} of ${replay.length} days.`);
-    parts.push(live.length ? `Saved before the day: ${held(live)} of ${live.length}.` : 'Saved before the day: none scored yet.');
+    parts.push(live.length ? `Live forecasts: ${held(live)} of ${live.length}.` : 'Live forecasts: none scored yet.');
     return parts.join(' ');
   }
 
@@ -362,7 +362,7 @@
       dayLabel(r[0]),
       r[1] == null ? 'Measured: not known yet' : `Measured: ${num(r[1])} µg/m³ (${NAMES[bandOf(r[1])]})`,
       r[3] == null ? 'No forecast' : `Forecast: ${num(r[3])} µg/m³, ${NOMINAL}% range ${num(r[2])}–${num(r[4])}`,
-      r[5] ? 'Saved before the day' : 'Replay of the past',
+      r[5] ? 'Live forecast' : 'Replay of the past',
     ];
   }
 
@@ -455,7 +455,7 @@
       const roomRight = m.l + iw - x;
       svg.append(s('line', { class: 'since', x1: x, x2: x, y1: m.t, y2: m.t + ih }));
       svg.append(
-        s('text', { x: roomRight > 130 ? x + 5 : x - 5, y: m.t + 11, 'text-anchor': roomRight > 130 ? 'start' : 'end' }, 'saved before the day'),
+        s('text', { x: roomRight > 130 ? x + 5 : x - 5, y: m.t + 11, 'text-anchor': roomRight > 130 ? 'start' : 'end' }, 'live forecasts'),
       );
     }
 
@@ -540,7 +540,7 @@
                 h('td', {}, num(r[1])),
                 h('td', {}, num(r[3])),
                 h('td', {}, r[2] == null ? '–' : `${num(r[2])}–${num(r[4])}`),
-                h('td', { class: 'l' }, r[3] == null ? 'No forecast' : r[5] ? 'Saved before the day' : 'Replay'),
+                h('td', { class: 'l' }, r[3] == null ? 'No forecast' : r[5] ? 'Live forecast' : 'Replay'),
               ),
             ),
         ),
@@ -757,13 +757,13 @@
     }
     host.append(
       section(
-        'Forecasts saved before the day, in numbers',
+        'Live forecasts, in numbers',
         !missBack.length,
         missLive.length
           ? [
-              note('Only forecasts that were saved before their day. Rows with fewer than 30 days are early and say little.'),
-              table('Typical miss of each method on forecasts saved before the day', [...LABELS, ['Days scored'], ...err('Model', 'Yesterday repeated', 'Usual for the season', 'CAMS, rescaled')], missLive),
-              table('Skill, range and band accuracy on forecasts saved before the day', [...LABELS, ['Better than yesterday'], [`${NOMINAL}% range held`], ['Band right or one off']], skillLive),
+              note('Only live forecasts, saved before their day was measured. Rows with fewer than 30 days are early and say little.'),
+              table('Typical miss of each method on live forecasts', [...LABELS, ['Days scored'], ...err('Model', 'Yesterday repeated', 'Usual for the season', 'CAMS, rescaled')], missLive),
+              table('Skill, range and band accuracy on live forecasts', [...LABELS, ['Better than yesterday'], [`${NOMINAL}% range held`], ['Band right or one off']], skillLive),
             ]
           : emptyState('Nothing scored yet', 'A forecast is scored two days after its day, when the late readings are in. The first rows appear then.'),
       ),
