@@ -96,6 +96,7 @@ def test_every_step_runs_through_the_projects_own_clients_and_is_recorded(tmp_pa
         "meteo_previous_runs",
         "meteo_previous_runs_past_days",
         "meteo_chunk_timing",
+        "meteo_age_timing",
         "meteo_archive_depth",
         "meteo_forecast",
         "cams_history",
@@ -148,6 +149,36 @@ def test_the_weather_archive_is_timed_for_windows_of_different_length(tmp_path):
     assert list(timing) == ["7", "30", "60", "120"]
     assert timing["120"]["rows"] == 120 * 24 and timing["7"]["rows"] == 7 * 24
     assert all("seconds" in v and "error" not in v for v in timing.values())
+
+
+def test_the_weather_archive_is_also_timed_for_older_and_older_days(tmp_path):
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(serve))
+    timing = report["steps"]["meteo_age_timing"]["window_30_days_ending"]
+    assert list(timing) == [
+        "2026-10-31",
+        "2026-03-31",
+        "2025-09-30",
+        "2025-03-31",
+        "2024-09-30",
+        "2024-03-31",
+        "2024-03-31 again",
+    ]
+    assert all(v["rows"] == 30 * 24 and "error" not in v for v in timing.values())
+    asked = [r for r in report["requests"] if r["params"].get("latitude") == "13.0827"]
+    assert len(asked) == 7  # a place that is none of the three cities
+
+
+def test_the_age_timing_gives_up_after_the_second_failure(tmp_path):
+    def refuse_old(url, params):
+        old_chennai = "previous-runs" in url and params.get("latitude") == "13.0827"
+        if old_chennai and params["end_date"] <= "2025-09-30":
+            return FakeResponse(500, {"error": True}, text="slow")
+        return serve(url, params)
+
+    report = probe.run_probe(CFG, "kolkata", tmp_path, NOW, session=FakeSession(refuse_old))
+    timing = report["steps"]["meteo_age_timing"]["window_30_days_ending"]
+    assert list(timing) == ["2026-10-31", "2026-03-31", "2025-09-30", "2025-03-31"]
+    assert "error" in timing["2025-09-30"] and "error" in timing["2025-03-31"]
 
 
 def test_the_timing_stops_at_the_first_window_that_fails(tmp_path):

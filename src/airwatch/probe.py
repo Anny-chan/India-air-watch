@@ -360,6 +360,38 @@ def run_probe(
                 break
         return {"window_days": result}
 
+    def age_timing() -> dict[str, Any]:
+        """Is the archive slower for older days? The same 30-day window, newest to oldest, at a
+        place nobody has asked about (Chennai), so that no answer can be cached already. The
+        oldest window is asked a second time to show what a cached answer costs. One try each;
+        the step stops after the second failure so that it cannot run for long."""
+        patient = OpenMeteo(
+            HttpClient(name="open-meteo-age", session=recorder, timeout=100.0, retries=0),
+            dataclasses.replace(cfg.weather, chunk_days=400),
+        )
+        ends = ["2026-10-31", "2026-03-31", "2025-09-30", "2025-03-31", "2024-09-30", "2024-03-31"]
+        result: dict[str, Any] = {}
+        failures = 0
+        for label, end in [(end, end) for end in ends] + [(f"{ends[-1]} again", ends[-1])]:
+            started = time.monotonic()
+            try:
+                frame = patient.previous_runs(
+                    13.0827, 80.2707, pd.Timestamp(end) - pd.Timedelta(days=29), pd.Timestamp(end)
+                )
+                result[label] = {
+                    "seconds": round(time.monotonic() - started, 1),
+                    "rows": int(len(frame)),
+                }
+            except Exception as error:  # a timeout is the very thing being looked for
+                result[label] = {
+                    "seconds": round(time.monotonic() - started, 1),
+                    "error": f"{type(error).__name__}: {error}"[:200],
+                }
+                failures += 1
+                if failures == 2:
+                    break
+        return {"window_30_days_ending": result}
+
     def archive_depth() -> dict[str, Any]:
         """How far back is the weather archive really filled? Ask for three days at the start of
         every month and report, for forecasts made 1, 2 and 3 days ahead, the share missing."""
@@ -392,6 +424,7 @@ def run_probe(
     step("meteo_previous_runs", previous_runs)
     step("meteo_previous_runs_past_days", previous_runs_past_days)
     step("meteo_chunk_timing", chunk_timing)
+    step("meteo_age_timing", age_timing)
     step("meteo_archive_depth", archive_depth)
     step("meteo_forecast", forecast)
     step("cams_history", cams_history)
