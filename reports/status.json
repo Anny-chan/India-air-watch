@@ -2,7 +2,7 @@
   "checks": [
     {
       "level": "ok",
-      "message": "the newest complete day is 2026-12-03 (1 days ago)",
+      "message": "the newest complete day is 2026-12-04 (1 days ago)",
       "name": "data_freshness",
       "scope": "kolkata"
     },
@@ -14,31 +14,31 @@
     },
     {
       "level": "ok",
-      "message": "83% of the last 7 days' hours have a city value",
+      "message": "82% of the last 7 days' hours have a city value",
       "name": "coverage",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-04",
+      "message": "archived weather forecasts reach 2026-12-05",
       "name": "weather_archive",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "1471 new hourly readings from 11 sensors",
+      "message": "1501 new hourly readings from 11 sensors",
       "name": "download",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "3 forecasts issued for 2026-12-04",
+      "message": "3 forecasts issued for 2026-12-05",
       "name": "forecast",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "the newest complete day is 2026-12-03 (1 days ago)",
+      "message": "the newest complete day is 2026-12-04 (1 days ago)",
       "name": "data_freshness",
       "scope": "delhi"
     },
@@ -56,25 +56,25 @@
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-04",
+      "message": "archived weather forecasts reach 2026-12-05",
       "name": "weather_archive",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "8043 new hourly readings from 49 sensors",
+      "message": "8263 new hourly readings from 49 sensors",
       "name": "download",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "3 forecasts issued for 2026-12-04",
+      "message": "3 forecasts issued for 2026-12-05",
       "name": "forecast",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "the newest complete day is 2026-12-03 (1 days ago)",
+      "message": "the newest complete day is 2026-12-04 (1 days ago)",
       "name": "data_freshness",
       "scope": "bengaluru"
     },
@@ -92,25 +92,25 @@
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-04",
+      "message": "archived weather forecasts reach 2026-12-05",
       "name": "weather_archive",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "1017 new hourly readings from 10 sensors",
+      "message": "1056 new hourly readings from 10 sensors",
       "name": "download",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "3 forecasts issued for 2026-12-04",
+      "message": "3 forecasts issued for 2026-12-05",
       "name": "forecast",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "the backtest was last run on 2026-11-28",
+      "message": "the backtest was last run on 2026-12-05",
       "name": "backtest",
       "scope": "all"
     }
@@ -120,52 +120,52 @@
       "age_days": 1,
       "coverage_7d": 0.863,
       "forecasts_today": 3,
-      "last_day": "2026-12-03",
+      "last_day": "2026-12-04",
       "qc": {
-        "flatline": 1940,
+        "flatline": 1967,
         "not_positive": 749,
-        "readings": 110597,
+        "readings": 110771,
         "too_high": 1
       },
       "sensors": 10,
       "sensors_recent": 8,
       "sensors_typical": 8.0,
-      "weather_last_day": "2026-12-04"
+      "weather_last_day": "2026-12-05"
     },
     "delhi": {
       "age_days": 1,
       "coverage_7d": 0.893,
       "forecasts_today": 3,
-      "last_day": "2026-12-03",
+      "last_day": "2026-12-04",
       "qc": {
         "flatline": 672,
         "not_positive": 3301,
-        "readings": 666144,
+        "readings": 667624,
         "too_high": 5
       },
       "sensors": 49,
       "sensors_recent": 49,
       "sensors_typical": 49.0,
-      "weather_last_day": "2026-12-04"
+      "weather_last_day": "2026-12-05"
     },
     "kolkata": {
       "age_days": 1,
-      "coverage_7d": 0.827,
+      "coverage_7d": 0.815,
       "forecasts_today": 3,
-      "last_day": "2026-12-03",
+      "last_day": "2026-12-04",
       "qc": {
         "flatline": 892,
         "not_positive": 631,
-        "readings": 147343,
+        "readings": 147628,
         "too_high": 0
       },
       "sensors": 11,
       "sensors_recent": 10,
       "sensors_typical": 10.0,
-      "weather_last_day": "2026-12-04"
+      "weather_last_day": "2026-12-05"
     }
   },
-  "generated_at": "2026-12-04 10:17",
-  "issue_date": "2026-12-04",
+  "generated_at": "2026-12-05 18:04",
+  "issue_date": "2026-12-05",
   "overall": "ok"
 }
