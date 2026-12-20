@@ -2,7 +2,7 @@
   "checks": [
     {
       "level": "ok",
-      "message": "the newest complete day is 2026-12-18 (1 days ago)",
+      "message": "the newest complete day is 2026-12-19 (1 days ago)",
       "name": "data_freshness",
       "scope": "kolkata"
     },
@@ -20,7 +20,7 @@
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-19",
+      "message": "archived weather forecasts reach 2026-12-20",
       "name": "weather_archive",
       "scope": "kolkata"
     },
@@ -32,13 +32,13 @@
     },
     {
       "level": "ok",
-      "message": "3 forecasts issued for 2026-12-19",
+      "message": "3 forecasts issued for 2026-12-20",
       "name": "forecast",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "the newest complete day is 2026-12-18 (1 days ago)",
+      "message": "the newest complete day is 2026-12-19 (1 days ago)",
       "name": "data_freshness",
       "scope": "delhi"
     },
@@ -56,25 +56,25 @@
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-19",
+      "message": "archived weather forecasts reach 2026-12-20",
       "name": "weather_archive",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "8466 new hourly readings from 49 sensors",
+      "message": "8475 new hourly readings from 49 sensors",
       "name": "download",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "3 forecasts issued for 2026-12-19",
+      "message": "3 forecasts issued for 2026-12-20",
       "name": "forecast",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "the newest complete day is 2026-12-18 (1 days ago)",
+      "message": "the newest complete day is 2026-12-19 (1 days ago)",
       "name": "data_freshness",
       "scope": "bengaluru"
     },
@@ -92,19 +92,19 @@
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-19",
+      "message": "archived weather forecasts reach 2026-12-20",
       "name": "weather_archive",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "1179 new hourly readings from 10 sensors",
+      "message": "1177 new hourly readings from 10 sensors",
       "name": "download",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "3 forecasts issued for 2026-12-19",
+      "message": "3 forecasts issued for 2026-12-20",
       "name": "forecast",
       "scope": "bengaluru"
     },
@@ -120,52 +120,52 @@
       "age_days": 1,
       "coverage_7d": 0.935,
       "forecasts_today": 3,
-      "last_day": "2026-12-18",
+      "last_day": "2026-12-19",
       "qc": {
         "flatline": 1984,
         "not_positive": 749,
-        "readings": 112653,
+        "readings": 112819,
         "too_high": 1
       },
       "sensors": 10,
       "sensors_recent": 7,
       "sensors_typical": 7.0,
-      "weather_last_day": "2026-12-19"
+      "weather_last_day": "2026-12-20"
     },
     "delhi": {
       "age_days": 1,
       "coverage_7d": 0.935,
       "forecasts_today": 3,
-      "last_day": "2026-12-18",
+      "last_day": "2026-12-19",
       "qc": {
         "flatline": 672,
         "not_positive": 3301,
-        "readings": 681553,
+        "readings": 682676,
         "too_high": 5
       },
       "sensors": 49,
       "sensors_recent": 48,
       "sensors_typical": 49.0,
-      "weather_last_day": "2026-12-19"
+      "weather_last_day": "2026-12-20"
     },
     "kolkata": {
       "age_days": 1,
       "coverage_7d": 0.935,
       "forecasts_today": 3,
-      "last_day": "2026-12-18",
+      "last_day": "2026-12-19",
       "qc": {
         "flatline": 892,
         "not_positive": 631,
-        "readings": 150525,
+        "readings": 150765,
         "too_high": 0
       },
       "sensors": 11,
       "sensors_recent": 10,
       "sensors_typical": 10.0,
-      "weather_last_day": "2026-12-19"
+      "weather_last_day": "2026-12-20"
     }
   },
-  "generated_at": "2026-12-19 15:07",
-  "issue_date": "2026-12-19",
+  "generated_at": "2026-12-20 15:13",
+  "issue_date": "2026-12-20",
   "overall": "ok"
 }

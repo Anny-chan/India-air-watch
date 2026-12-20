@@ -4,15 +4,15 @@
       "advisories": {
         "bn": {
           "source": "template",
-          "text": "বেঙ্গালুরু: আজ PM2.5-এর গড় প্রায় 47 µg/m³ থাকার পূর্বাভাস (মান: সন্তোষজনক; সম্ভাব্য পরিসর 37-53), আগামীকাল 42 (মান: সন্তোষজনক) এবং 21 ডিসেম্বর তারিখে 41 (মান: সন্তোষজনক)। মাত্রা প্রায় একই থাকবে। সংবেদনশীল মানুষের শ্বাস নিতে সামান্য অস্বস্তি হতে পারে।"
+          "text": "বেঙ্গালুরু: আজ PM2.5-এর গড় প্রায় 44 µg/m³ থাকার পূর্বাভাস (মান: সন্তোষজনক; সম্ভাব্য পরিসর 35-49), আগামীকাল 44 (মান: সন্তোষজনক) এবং 22 ডিসেম্বর তারিখে 42 (মান: সন্তোষজনক)। মাত্রা প্রায় একই থাকবে। সংবেদনশীল মানুষের শ্বাস নিতে সামান্য অস্বস্তি হতে পারে।"
         },
         "en": {
           "source": "template",
-          "text": "Bengaluru: PM2.5 is expected to average about 47 µg/m³ today (Satisfactory; likely 37-53), 42 tomorrow (Satisfactory) and 41 on 21 Dec (Satisfactory). Levels stay about the same. Sensitive people may feel minor breathing discomfort."
+          "text": "Bengaluru: PM2.5 is expected to average about 44 µg/m³ today (Satisfactory; likely 35-49), 44 tomorrow (Satisfactory) and 42 on 22 Dec (Satisfactory). Levels stay about the same. Sensitive people may feel minor breathing discomfort."
         },
         "hi": {
           "source": "template",
-          "text": "बेंगलुरु: आज PM2.5 का औसत लगभग 47 µg/m³ रहने का अनुमान है (श्रेणी: संतोषजनक; संभावित दायरा 37-53), कल 42 (श्रेणी: संतोषजनक) और 21 दिसंबर को 41 (श्रेणी: संतोषजनक)। स्तर लगभग वैसा ही रहेगा। संवेदनशील लोगों को साँस लेने में हल्की तकलीफ़ हो सकती है।"
+          "text": "बेंगलुरु: आज PM2.5 का औसत लगभग 44 µg/m³ रहने का अनुमान है (श्रेणी: संतोषजनक; संभावित दायरा 35-49), कल 44 (श्रेणी: संतोषजनक) और 22 दिसंबर को 42 (श्रेणी: संतोषजनक)। स्तर लगभग वैसा ही रहेगा। संवेदनशील लोगों को साँस लेने में हल्की तकलीफ़ हो सकती है।"
         }
       },
       "days": [
@@ -20,42 +20,42 @@
           "band": 1,
           "band_name": "Satisfactory",
           "calibrated": true,
-          "cams": 50.2076,
-          "climatology": 47.0469,
-          "date": "2026-12-19",
-          "lead": 0,
-          "p10": 37.3545,
-          "p50": 47.0832,
-          "p90": 52.6977,
-          "persistence": 47.1646,
-          "weather_used": true
-        },
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 66.0838,
-          "climatology": 47.3109,
+          "cams": 73.7128,
+          "climatology": 47.2377,
           "date": "2026-12-20",
-          "lead": 1,
-          "p10": 27.6784,
-          "p50": 41.9809,
-          "p90": 54.0381,
-          "persistence": 47.1646,
+          "lead": 0,
+          "p10": 34.6523,
+          "p50": 44.235,
+          "p90": 49.0742,
+          "persistence": 45.4333,
           "weather_used": true
         },
         {
           "band": 1,
           "band_name": "Satisfactory",
           "calibrated": true,
-          "cams": 58.182,
-          "climatology": 47.3763,
+          "cams": 51.9172,
+          "climatology": 47.3109,
           "date": "2026-12-21",
+          "lead": 1,
+          "p10": 31.7935,
+          "p50": 44.4921,
+          "p90": 52.886,
+          "persistence": 45.4333,
+          "weather_used": true
+        },
+        {
+          "band": 1,
+          "band_name": "Satisfactory",
+          "calibrated": true,
+          "cams": 56.1316,
+          "climatology": 47.3109,
+          "date": "2026-12-22",
           "lead": 2,
-          "p10": 29.732,
-          "p50": 41.3158,
-          "p90": 53.6684,
-          "persistence": 47.1646,
+          "p10": 31.737,
+          "p50": 42.2658,
+          "p90": 51.608,
+          "persistence": 45.4333,
           "weather_used": true
         }
       ],
@@ -68,15 +68,15 @@
       "advisories": {
         "bn": {
           "source": "template",
-          "text": "দিল্লি: আজ PM2.5-এর গড় প্রায় 136 µg/m³ থাকার পূর্বাভাস (মান: অত্যন্ত খারাপ; সম্ভাব্য পরিসর 103-176), আগামীকাল 136 (মান: অত্যন্ত খারাপ) এবং 21 ডিসেম্বর তারিখে 161 (মান: অত্যন্ত খারাপ)। মাত্রা বাড়ার সম্ভাবনা আছে। বাইরে ব্যায়াম এড়িয়ে চলুন; সংবেদনশীল মানুষ যতটা সম্ভব ঘরের ভেতরে থাকুন।"
+          "text": "দিল্লি: আজ PM2.5-এর গড় প্রায় 196 µg/m³ থাকার পূর্বাভাস (মান: অত্যন্ত খারাপ; সম্ভাব্য পরিসর 108-250), আগামীকাল 161 (মান: অত্যন্ত খারাপ) এবং 22 ডিসেম্বর তারিখে 182 (মান: অত্যন্ত খারাপ)। মাত্রা প্রায় একই থাকবে। বাইরে ব্যায়াম এড়িয়ে চলুন; সংবেদনশীল মানুষ যতটা সম্ভব ঘরের ভেতরে থাকুন।"
         },
         "en": {
           "source": "template",
-          "text": "Delhi: PM2.5 is expected to average about 136 µg/m³ today (Very Poor; likely 103-176), 136 tomorrow (Very Poor) and 161 on 21 Dec (Very Poor). Levels are expected to rise. Avoid outdoor exercise; sensitive people should stay indoors as much as possible."
+          "text": "Delhi: PM2.5 is expected to average about 196 µg/m³ today (Very Poor; likely 108-250), 161 tomorrow (Very Poor) and 182 on 22 Dec (Very Poor). Levels stay about the same. Avoid outdoor exercise; sensitive people should stay indoors as much as possible."
         },
         "hi": {
           "source": "template",
-          "text": "दिल्ली: आज PM2.5 का औसत लगभग 136 µg/m³ रहने का अनुमान है (श्रेणी: बहुत खराब; संभावित दायरा 103-176), कल 136 (श्रेणी: बहुत खराब) और 21 दिसंबर को 161 (श्रेणी: बहुत खराब)। स्तर बढ़ने की संभावना है। बाहर कसरत न करें; संवेदनशील लोग जितना हो सके घर के अंदर रहें।"
+          "text": "दिल्ली: आज PM2.5 का औसत लगभग 196 µg/m³ रहने का अनुमान है (श्रेणी: बहुत खराब; संभावित दायरा 108-250), कल 161 (श्रेणी: बहुत खराब) और 22 दिसंबर को 182 (श्रेणी: बहुत खराब)। स्तर लगभग वैसा ही रहेगा। बाहर कसरत न करें; संवेदनशील लोग जितना हो सके घर के अंदर रहें।"
         }
       },
       "days": [
@@ -84,42 +84,42 @@
           "band": 4,
           "band_name": "Very Poor",
           "calibrated": true,
-          "cams": 84.8685,
+          "cams": 127.281,
           "climatology": 171.042,
-          "date": "2026-12-19",
-          "lead": 0,
-          "p10": 103.106,
-          "p50": 136.083,
-          "p90": 176.128,
-          "persistence": 117.565,
-          "weather_used": true
-        },
-        {
-          "band": 4,
-          "band_name": "Very Poor",
-          "calibrated": true,
-          "cams": 96.4604,
-          "climatology": 172.169,
           "date": "2026-12-20",
-          "lead": 1,
-          "p10": 101.048,
-          "p50": 135.636,
-          "p90": 202.358,
-          "persistence": 117.565,
+          "lead": 0,
+          "p10": 107.653,
+          "p50": 195.576,
+          "p90": 249.981,
+          "persistence": 143.815,
           "weather_used": true
         },
         {
           "band": 4,
           "band_name": "Very Poor",
           "calibrated": true,
-          "cams": 125.026,
-          "climatology": 171.042,
+          "cams": 153.511,
+          "climatology": 169.915,
           "date": "2026-12-21",
+          "lead": 1,
+          "p10": 90.5105,
+          "p50": 161.089,
+          "p90": 225.243,
+          "persistence": 143.815,
+          "weather_used": true
+        },
+        {
+          "band": 4,
+          "band_name": "Very Poor",
+          "calibrated": true,
+          "cams": 161.799,
+          "climatology": 169.915,
+          "date": "2026-12-22",
           "lead": 2,
-          "p10": 111.003,
-          "p50": 161.081,
-          "p90": 226.342,
-          "persistence": 117.565,
+          "p10": 107.14,
+          "p50": 181.636,
+          "p90": 246.913,
+          "persistence": 143.815,
           "weather_used": true
         }
       ],
@@ -132,15 +132,15 @@
       "advisories": {
         "bn": {
           "source": "template",
-          "text": "কলকাতা: আজ PM2.5-এর গড় প্রায় 74 µg/m³ থাকার পূর্বাভাস (মান: মাঝারি; সম্ভাব্য পরিসর 63-97), আগামীকাল 72 (মান: মাঝারি) এবং 21 ডিসেম্বর তারিখে 84 (মান: মাঝারি)। মাত্রা প্রায় একই থাকবে। হাঁপানি বা হৃদরোগে আক্রান্ত, শিশু ও বয়স্করা বাইরে দীর্ঘ সময় পরিশ্রম এড়িয়ে চলুন।"
+          "text": "কলকাতা: আজ PM2.5-এর গড় প্রায় 69 µg/m³ থাকার পূর্বাভাস (মান: মাঝারি; সম্ভাব্য পরিসর 59-87), আগামীকাল 64 (মান: মাঝারি) এবং 22 ডিসেম্বর তারিখে 81 (মান: মাঝারি)। মাত্রা বাড়ার সম্ভাবনা আছে। হাঁপানি বা হৃদরোগে আক্রান্ত, শিশু ও বয়স্করা বাইরে দীর্ঘ সময় পরিশ্রম এড়িয়ে চলুন।"
         },
         "en": {
           "source": "template",
-          "text": "Kolkata: PM2.5 is expected to average about 74 µg/m³ today (Moderate; likely 63-97), 72 tomorrow (Moderate) and 84 on 21 Dec (Moderate). Levels stay about the same. People with asthma or heart disease, children and older adults should limit long outdoor exertion."
+          "text": "Kolkata: PM2.5 is expected to average about 69 µg/m³ today (Moderate; likely 59-87), 64 tomorrow (Moderate) and 81 on 22 Dec (Moderate). Levels are expected to rise. People with asthma or heart disease, children and older adults should limit long outdoor exertion."
         },
         "hi": {
           "source": "template",
-          "text": "कोलकाता: आज PM2.5 का औसत लगभग 74 µg/m³ रहने का अनुमान है (श्रेणी: मध्यम; संभावित दायरा 63-97), कल 72 (श्रेणी: मध्यम) और 21 दिसंबर को 84 (श्रेणी: मध्यम)। स्तर लगभग वैसा ही रहेगा। अस्थमा या हृदय रोग वाले लोग, बच्चे और बुज़ुर्ग बाहर लंबे समय तक मेहनत वाला काम न करें।"
+          "text": "कोलकाता: आज PM2.5 का औसत लगभग 69 µg/m³ रहने का अनुमान है (श्रेणी: मध्यम; संभावित दायरा 59-87), कल 64 (श्रेणी: मध्यम) और 22 दिसंबर को 81 (श्रेणी: मध्यम)। स्तर बढ़ने की संभावना है। अस्थमा या हृदय रोग वाले लोग, बच्चे और बुज़ुर्ग बाहर लंबे समय तक मेहनत वाला काम न करें।"
         }
       },
       "days": [
@@ -148,42 +148,42 @@
           "band": 2,
           "band_name": "Moderate",
           "calibrated": true,
-          "cams": 76.0759,
+          "cams": 78.6879,
           "climatology": 93.0941,
-          "date": "2026-12-19",
-          "lead": 0,
-          "p10": 63.2406,
-          "p50": 74.3491,
-          "p90": 96.8096,
-          "persistence": 93.8625,
-          "weather_used": true
-        },
-        {
-          "band": 2,
-          "band_name": "Moderate",
-          "calibrated": true,
-          "cams": 75.21,
-          "climatology": 93.5652,
           "date": "2026-12-20",
-          "lead": 1,
-          "p10": 50.5481,
-          "p50": 71.7686,
-          "p90": 111.713,
-          "persistence": 93.8625,
+          "lead": 0,
+          "p10": 58.6039,
+          "p50": 69.3585,
+          "p90": 87.3321,
+          "persistence": 75.5,
           "weather_used": true
         },
         {
           "band": 2,
           "band_name": "Moderate",
           "calibrated": true,
-          "cams": 83.3954,
-          "climatology": 93.7139,
+          "cams": 86.7978,
+          "climatology": 93.5652,
           "date": "2026-12-21",
+          "lead": 1,
+          "p10": 44.5202,
+          "p50": 64.4509,
+          "p90": 100.715,
+          "persistence": 75.5,
+          "weather_used": true
+        },
+        {
+          "band": 2,
+          "band_name": "Moderate",
+          "calibrated": true,
+          "cams": 93.023,
+          "climatology": 93.5652,
+          "date": "2026-12-22",
           "lead": 2,
-          "p10": 41.8688,
-          "p50": 84.0358,
-          "p90": 106.865,
-          "persistence": 93.8625,
+          "p10": 40.1175,
+          "p50": 80.5457,
+          "p90": 103.964,
+          "persistence": 75.5,
           "weather_used": true
         }
       ],
@@ -193,6 +193,6 @@
       "notes": []
     }
   },
-  "generated_at": "2026-12-19 15:07",
-  "issue_date": "2026-12-19"
+  "generated_at": "2026-12-20 15:13",
+  "issue_date": "2026-12-20"
 }
