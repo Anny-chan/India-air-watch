@@ -1,198 +1,36 @@
 {
   "cities": {
     "bengaluru": {
-      "advisories": {
-        "bn": {
-          "source": "template",
-          "text": "বেঙ্গালুরু: আজ PM2.5-এর গড় প্রায় 32 µg/m³ থাকার পূর্বাভাস (মান: সন্তোষজনক; সম্ভাব্য পরিসর 24-41), আগামীকাল 35 (মান: সন্তোষজনক) এবং 27 ডিসেম্বর তারিখে 45 (মান: সন্তোষজনক)। মাত্রা বাড়ার সম্ভাবনা আছে। সংবেদনশীল মানুষের শ্বাস নিতে সামান্য অস্বস্তি হতে পারে।"
-        },
-        "en": {
-          "source": "template",
-          "text": "Bengaluru: PM2.5 is expected to average about 32 µg/m³ today (Satisfactory; likely 24-41), 35 tomorrow (Satisfactory) and 45 on 27 Dec (Satisfactory). Levels are expected to rise. Sensitive people may feel minor breathing discomfort."
-        },
-        "hi": {
-          "source": "template",
-          "text": "बेंगलुरु: आज PM2.5 का औसत लगभग 32 µg/m³ रहने का अनुमान है (श्रेणी: संतोषजनक; संभावित दायरा 24-41), कल 35 (श्रेणी: संतोषजनक) और 27 दिसंबर को 45 (श्रेणी: संतोषजनक)। स्तर बढ़ने की संभावना है। संवेदनशील लोगों को साँस लेने में हल्की तकलीफ़ हो सकती है।"
-        }
-      },
-      "days": [
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 42.3962,
-          "climatology": 47.575,
-          "date": "2026-12-25",
-          "lead": 0,
-          "p10": 24.4751,
-          "p50": 32.3757,
-          "p90": 40.5881,
-          "persistence": null,
-          "weather_used": true
-        },
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 40.5159,
-          "climatology": 47.5948,
-          "date": "2026-12-26",
-          "lead": 1,
-          "p10": 24.7098,
-          "p50": 35.2572,
-          "p90": 49.8797,
-          "persistence": null,
-          "weather_used": true
-        },
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 32.1642,
-          "climatology": 47.5948,
-          "date": "2026-12-27",
-          "lead": 2,
-          "p10": 31.7122,
-          "p50": 44.6857,
-          "p90": 60.9417,
-          "persistence": null,
-          "weather_used": true
-        }
-      ],
+      "advisories": {},
+      "days": [],
       "name": "Bengaluru",
       "name_bn": "বেঙ্গালুরু",
       "name_hi": "बेंगलुरु",
-      "notes": []
+      "notes": [
+        "the newest complete day of PM2.5 is 2026-12-22, 4 days before 2026-12-26; no forecast is issued from data that old"
+      ]
     },
     "delhi": {
-      "advisories": {
-        "bn": {
-          "source": "template",
-          "text": "দিল্লি: আজ PM2.5-এর গড় প্রায় 84 µg/m³ থাকার পূর্বাভাস (মান: মাঝারি; সম্ভাব্য পরিসর 52-148), আগামীকাল 127 (মান: অত্যন্ত খারাপ) এবং 27 ডিসেম্বর তারিখে 125 (মান: অত্যন্ত খারাপ)। মাত্রা বাড়ার সম্ভাবনা আছে। বাইরে ব্যায়াম এড়িয়ে চলুন; সংবেদনশীল মানুষ যতটা সম্ভব ঘরের ভেতরে থাকুন।"
-        },
-        "en": {
-          "source": "template",
-          "text": "Delhi: PM2.5 is expected to average about 84 µg/m³ today (Moderate; likely 52-148), 127 tomorrow (Very Poor) and 125 on 27 Dec (Very Poor). Levels are expected to rise. Avoid outdoor exercise; sensitive people should stay indoors as much as possible."
-        },
-        "hi": {
-          "source": "template",
-          "text": "दिल्ली: आज PM2.5 का औसत लगभग 84 µg/m³ रहने का अनुमान है (श्रेणी: मध्यम; संभावित दायरा 52-148), कल 127 (श्रेणी: बहुत खराब) और 27 दिसंबर को 125 (श्रेणी: बहुत खराब)। स्तर बढ़ने की संभावना है। बाहर कसरत न करें; संवेदनशील लोग जितना हो सके घर के अंदर रहें।"
-        }
-      },
-      "days": [
-        {
-          "band": 2,
-          "band_name": "Moderate",
-          "calibrated": true,
-          "cams": 119.08,
-          "climatology": 181.188,
-          "date": "2026-12-25",
-          "lead": 0,
-          "p10": 51.8905,
-          "p50": 83.9011,
-          "p90": 147.521,
-          "persistence": null,
-          "weather_used": true
-        },
-        {
-          "band": 4,
-          "band_name": "Very Poor",
-          "calibrated": true,
-          "cams": 104.292,
-          "climatology": 184.292,
-          "date": "2026-12-26",
-          "lead": 1,
-          "p10": 42.6977,
-          "p50": 126.84,
-          "p90": 182.904,
-          "persistence": null,
-          "weather_used": true
-        },
-        {
-          "band": 4,
-          "band_name": "Very Poor",
-          "calibrated": true,
-          "cams": 96.9405,
-          "climatology": 188.116,
-          "date": "2026-12-27",
-          "lead": 2,
-          "p10": 67.1943,
-          "p50": 124.696,
-          "p90": 182.169,
-          "persistence": null,
-          "weather_used": true
-        }
-      ],
+      "advisories": {},
+      "days": [],
       "name": "Delhi",
       "name_bn": "দিল্লি",
       "name_hi": "दिल्ली",
-      "notes": []
+      "notes": [
+        "the newest complete day of PM2.5 is 2026-12-22, 4 days before 2026-12-26; no forecast is issued from data that old"
+      ]
     },
     "kolkata": {
-      "advisories": {
-        "bn": {
-          "source": "template",
-          "text": "কলকাতা: আজ PM2.5-এর গড় প্রায় 45 µg/m³ থাকার পূর্বাভাস (মান: সন্তোষজনক; সম্ভাব্য পরিসর 25-69), আগামীকাল 49 (মান: সন্তোষজনক) এবং 27 ডিসেম্বর তারিখে 40 (মান: সন্তোষজনক)। মাত্রা প্রায় একই থাকবে। সংবেদনশীল মানুষের শ্বাস নিতে সামান্য অস্বস্তি হতে পারে।"
-        },
-        "en": {
-          "source": "template",
-          "text": "Kolkata: PM2.5 is expected to average about 45 µg/m³ today (Satisfactory; likely 25-69), 49 tomorrow (Satisfactory) and 40 on 27 Dec (Satisfactory). Levels stay about the same. Sensitive people may feel minor breathing discomfort."
-        },
-        "hi": {
-          "source": "template",
-          "text": "कोलकाता: आज PM2.5 का औसत लगभग 45 µg/m³ रहने का अनुमान है (श्रेणी: संतोषजनक; संभावित दायरा 25-69), कल 49 (श्रेणी: संतोषजनक) और 27 दिसंबर को 40 (श्रेणी: संतोषजनक)। स्तर लगभग वैसा ही रहेगा। संवेदनशील लोगों को साँस लेने में हल्की तकलीफ़ हो सकती है।"
-        }
-      },
-      "days": [
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 97.171,
-          "climatology": 92.6229,
-          "date": "2026-12-25",
-          "lead": 0,
-          "p10": 24.8593,
-          "p50": 45.1597,
-          "p90": 68.753,
-          "persistence": null,
-          "weather_used": true
-        },
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 75.2072,
-          "climatology": 92.1135,
-          "date": "2026-12-26",
-          "lead": 1,
-          "p10": 27.1704,
-          "p50": 49.3899,
-          "p90": 87.653,
-          "persistence": null,
-          "weather_used": true
-        },
-        {
-          "band": 1,
-          "band_name": "Satisfactory",
-          "calibrated": true,
-          "cams": 89.9472,
-          "climatology": 92.1135,
-          "date": "2026-12-27",
-          "lead": 2,
-          "p10": 24.6996,
-          "p50": 40.0705,
-          "p90": 87.2186,
-          "persistence": null,
-          "weather_used": true
-        }
-      ],
+      "advisories": {},
+      "days": [],
       "name": "Kolkata",
       "name_bn": "কলকাতা",
       "name_hi": "कोलकाता",
-      "notes": []
+      "notes": [
+        "the newest complete day of PM2.5 is 2026-12-22, 4 days before 2026-12-26; no forecast is issued from data that old"
+      ]
     }
   },
-  "generated_at": "2026-12-25 16:32",
-  "issue_date": "2026-12-25"
+  "generated_at": "2026-12-26 16:04",
+  "issue_date": "2026-12-26"
 }
