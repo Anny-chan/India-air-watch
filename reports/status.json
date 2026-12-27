@@ -2,7 +2,7 @@
   "checks": [
     {
       "level": "fail",
-      "message": "the newest complete day is 2026-12-22 (4 days ago)",
+      "message": "the newest complete day is 2026-12-22 (5 days ago)",
       "name": "data_freshness",
       "scope": "kolkata"
     },
@@ -14,25 +14,25 @@
     },
     {
       "level": "warn",
-      "message": "76% of the last 7 days' hours have a city value",
+      "message": "63% of the last 7 days' hours have a city value",
       "name": "coverage",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-26",
+      "message": "archived weather forecasts reach 2026-12-27",
       "name": "weather_archive",
       "scope": "kolkata"
     },
     {
       "level": "ok",
-      "message": "1326 new hourly readings from 11 sensors",
+      "message": "1157 new hourly readings from 11 sensors",
       "name": "download",
       "scope": "kolkata"
     },
     {
       "level": "fail",
-      "message": "0 of 3 forecasts issued for 2026-12-26: the newest complete day of PM2.5 is 2026-12-22, 4 days before 2026-12-26; no forecast is issued from data that old",
+      "message": "0 of 3 forecasts issued for 2026-12-27: the newest complete day of PM2.5 is 2026-12-22, 5 days before 2026-12-27; no forecast is issued from data that old",
       "name": "forecast",
       "scope": "kolkata"
     },
@@ -44,7 +44,7 @@
     },
     {
       "level": "fail",
-      "message": "the newest complete day is 2026-12-22 (4 days ago)",
+      "message": "the newest complete day is 2026-12-22 (5 days ago)",
       "name": "data_freshness",
       "scope": "delhi"
     },
@@ -56,25 +56,25 @@
     },
     {
       "level": "warn",
-      "message": "76% of the last 7 days' hours have a city value",
+      "message": "63% of the last 7 days' hours have a city value",
       "name": "coverage",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-26",
+      "message": "archived weather forecasts reach 2026-12-27",
       "name": "weather_archive",
       "scope": "delhi"
     },
     {
       "level": "ok",
-      "message": "6390 new hourly readings from 49 sensors",
+      "message": "5641 new hourly readings from 49 sensors",
       "name": "download",
       "scope": "delhi"
     },
     {
       "level": "fail",
-      "message": "0 of 3 forecasts issued for 2026-12-26: the newest complete day of PM2.5 is 2026-12-22, 4 days before 2026-12-26; no forecast is issued from data that old",
+      "message": "0 of 3 forecasts issued for 2026-12-27: the newest complete day of PM2.5 is 2026-12-22, 5 days before 2026-12-27; no forecast is issued from data that old",
       "name": "forecast",
       "scope": "delhi"
     },
@@ -86,37 +86,37 @@
     },
     {
       "level": "fail",
-      "message": "the newest complete day is 2026-12-22 (4 days ago)",
+      "message": "the newest complete day is 2026-12-22 (5 days ago)",
       "name": "data_freshness",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "6 sensors reported in the last 3 days",
+      "message": "7 sensors reported in the last 3 days",
       "name": "stations",
       "scope": "bengaluru"
     },
     {
       "level": "warn",
-      "message": "76% of the last 7 days' hours have a city value",
+      "message": "63% of the last 7 days' hours have a city value",
       "name": "coverage",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "archived weather forecasts reach 2026-12-26",
+      "message": "archived weather forecasts reach 2026-12-27",
       "name": "weather_archive",
       "scope": "bengaluru"
     },
     {
       "level": "ok",
-      "message": "791 new hourly readings from 10 sensors",
+      "message": "690 new hourly readings from 10 sensors",
       "name": "download",
       "scope": "bengaluru"
     },
     {
       "level": "fail",
-      "message": "0 of 3 forecasts issued for 2026-12-26: the newest complete day of PM2.5 is 2026-12-22, 4 days before 2026-12-26; no forecast is issued from data that old",
+      "message": "0 of 3 forecasts issued for 2026-12-27: the newest complete day of PM2.5 is 2026-12-22, 5 days before 2026-12-27; no forecast is issued from data that old",
       "name": "forecast",
       "scope": "bengaluru"
     },
@@ -135,55 +135,55 @@
   ],
   "cities": {
     "bengaluru": {
-      "age_days": 4,
-      "coverage_7d": 0.756,
+      "age_days": 5,
+      "coverage_7d": 0.631,
       "forecasts_today": 0,
       "last_day": "2026-12-22",
       "qc": {
         "flatline": 1984,
         "not_positive": 749,
-        "readings": 113315,
+        "readings": 113364,
         "too_high": 1
       },
       "sensors": 10,
-      "sensors_recent": 6,
+      "sensors_recent": 7,
       "sensors_typical": 7.0,
-      "weather_last_day": "2026-12-26"
+      "weather_last_day": "2026-12-27"
     },
     "delhi": {
-      "age_days": 4,
-      "coverage_7d": 0.756,
+      "age_days": 5,
+      "coverage_7d": 0.631,
       "forecasts_today": 0,
       "last_day": "2026-12-22",
       "qc": {
         "flatline": 710,
         "not_positive": 3301,
-        "readings": 686951,
+        "readings": 687334,
         "too_high": 5
       },
       "sensors": 49,
       "sensors_recent": 49,
       "sensors_typical": 49.0,
-      "weather_last_day": "2026-12-26"
+      "weather_last_day": "2026-12-27"
     },
     "kolkata": {
-      "age_days": 4,
-      "coverage_7d": 0.756,
+      "age_days": 5,
+      "coverage_7d": 0.631,
       "forecasts_today": 0,
       "last_day": "2026-12-22",
       "qc": {
         "flatline": 892,
         "not_positive": 631,
-        "readings": 151642,
+        "readings": 151712,
         "too_high": 0
       },
       "sensors": 11,
       "sensors_recent": 10,
       "sensors_typical": 10.0,
-      "weather_last_day": "2026-12-26"
+      "weather_last_day": "2026-12-27"
     }
   },
-  "generated_at": "2026-12-26 16:04",
-  "issue_date": "2026-12-26",
+  "generated_at": "2026-12-27 16:12",
+  "issue_date": "2026-12-27",
   "overall": "fail"
 }
