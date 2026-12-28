@@ -7,7 +7,7 @@
       "name_bn": "বেঙ্গালুরু",
       "name_hi": "बेंगलुरु",
       "notes": [
-        "the newest complete day of PM2.5 is 2026-12-22, 5 days before 2026-12-27; no forecast is issued from data that old"
+        "the newest complete day of PM2.5 is 2026-12-22, 6 days before 2026-12-28; no forecast is issued from data that old"
       ]
     },
     "delhi": {
@@ -17,7 +17,7 @@
       "name_bn": "দিল্লি",
       "name_hi": "दिल्ली",
       "notes": [
-        "the newest complete day of PM2.5 is 2026-12-22, 5 days before 2026-12-27; no forecast is issued from data that old"
+        "the newest complete day of PM2.5 is 2026-12-22, 6 days before 2026-12-28; no forecast is issued from data that old"
       ]
     },
     "kolkata": {
@@ -27,10 +27,10 @@
       "name_bn": "কলকাতা",
       "name_hi": "कोलकाता",
       "notes": [
-        "the newest complete day of PM2.5 is 2026-12-22, 5 days before 2026-12-27; no forecast is issued from data that old"
+        "the newest complete day of PM2.5 is 2026-12-22, 6 days before 2026-12-28; no forecast is issued from data that old"
       ]
     }
   },
-  "generated_at": "2026-12-27 16:12",
-  "issue_date": "2026-12-27"
+  "generated_at": "2026-12-28 17:52",
+  "issue_date": "2026-12-28"
 }
